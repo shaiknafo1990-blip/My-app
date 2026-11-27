@@ -3,806 +3,1067 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>מערכת שיבוב ואבחון חכמה - Modern</title>
+    <title>מערכת שיבוב חכמה - תורת העיבוד השבבי</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <!-- MathJax for rendering math formulas -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <style>
         body { 
             font-family: 'Heebo', sans-serif; 
-            background-color: #f8fafc;
-            color: #0f172a;
+            background-color: #0f172a; 
+            color: #f8fafc; 
         }
         .modern-input {
             width: 100%;
-            padding: 0.75rem 1rem;
-            background-color: #f1f5f9;
-            border: 2px solid transparent;
+            padding: 0.7rem 0.9rem;
+            background-color: #1e293b; 
+            border: 1px solid #334155; 
             border-radius: 0.75rem;
             font-weight: 600;
-            color: #1e293b;
+            color: #f8fafc;
             transition: all 0.2s ease;
         }
         .modern-input:focus {
             outline: none;
-            background-color: #ffffff;
+            background-color: #0f172a;
             border-color: #3b82f6;
-            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1), 0 2px 4px -1px rgba(59, 130, 246, 0.06);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
         }
+        .modern-input::placeholder { color: #64748b; }
+        
         input[type="number"]::-webkit-inner-spin-button, 
         input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         
         .tab-btn {
-            padding: 0.75rem 1.25rem;
+            padding: 0.7rem 1.2rem;
             border-radius: 9999px;
             font-weight: 700;
             font-size: 0.875rem;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             white-space: nowrap;
-            color: #64748b;
+            color: #94a3b8; 
+            border: 1px solid transparent;
+        }
+        .tab-btn:hover:not(.tab-active) {
+            background-color: #1e293b;
+            color: #f1f5f9;
         }
         .tab-active {
-            background-color: #2563eb;
+            background-color: #2563eb; 
             color: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 4px 15px -3px rgba(37, 99, 235, 0.4);
+            border-color: #3b82f6;
         }
         .hidden-tab { display: none; }
         
         .glass-card {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(30, 41, 59, 0.75); 
             backdrop-filter: blur(12px);
             border-radius: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(71, 85, 105, 0.5); 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
         }
 
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        select option { background-color: #1e293b; color: #f8fafc; }
     </style>
 </head>
 <body class="pb-12">
 
-<div class="max-w-5xl mx-auto p-4 sm:p-6 mt-4 sm:mt-8">
+<div class="max-w-5xl mx-auto p-4 sm:p-6 mt-4 sm:mt-6">
     
-    <!-- Header -->
-    <header class="text-center mb-8">
-        <h1 class="text-4xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-l from-blue-700 to-cyan-500 mb-2">
+    <header class="text-center mb-6">
+        <div class="inline-block bg-blue-900/40 border border-blue-700/50 text-blue-300 text-xs font-bold px-3 py-1 rounded-full mb-2">
+            מבוסס על "תורת העיבוד השבבי 2" (משרד העבודה) ונתוני 4340
+        </div>
+        <h1 class="text-3xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-l from-blue-400 to-cyan-300 mb-1">
             מערכת שיבוב חכמה
         </h1>
-        <p class="text-slate-500 font-medium">אופטימיזציה, חישובי פיצוי ואבחון טיב שטח מתקדם</p>
+        <p class="text-slate-400 text-sm font-medium">חישובי מהירויות, הספקי מנוע, טיב שטח, עומק קידוח ואבחון תקלות</p>
     </header>
 
     <!-- Tabs Navigation -->
-    <div class="flex overflow-x-auto hide-scrollbar gap-2 mb-8 pb-2 justify-start md:justify-center">
-        <button onclick="switchTab('milling')" id="tab-milling" class="tab-btn tab-active">כרסום</button>
-        <button onclick="switchTab('turning')" id="tab-turning" class="tab-btn hover:bg-slate-200">חריטה</button>
-        <button onclick="switchTab('drilling')" id="tab-drilling" class="tab-btn hover:bg-slate-200">קידוח והברגות</button>
-        <button onclick="switchTab('thread-milling')" id="tab-thread-milling" class="tab-btn hover:bg-slate-200">כרסום הברגה</button>
-        <button onclick="switchTab('grinding')" id="tab-grinding" class="tab-btn hover:bg-slate-200">השחזה</button>
-        <button onclick="switchTab('ai-diag')" id="tab-ai-diag" class="tab-btn hover:bg-purple-100 text-purple-600">אבחון שטח (AI)</button>
+    <div class="flex overflow-x-auto hide-scrollbar gap-2 mb-6 pb-2 justify-start md:justify-center">
+        <button onclick="switchTab('milling')" id="tab-milling" class="tab-btn tab-active">כרסום והספק</button>
+        <button onclick="switchTab('turning')" id="tab-turning" class="tab-btn">חריטה וטיב שטח</button>
+        <button onclick="switchTab('drilling')" id="tab-drilling" class="tab-btn">קידוח וכרסום הברגה</button>
+        <button onclick="switchTab('threads')" id="tab-threads" class="tab-btn text-fuchsia-400 hover:text-fuchsia-300">טבלת הברגות (M)</button>
+        <button onclick="switchTab('eng-tools')" id="tab-eng-tools" class="tab-btn text-amber-400 hover:text-amber-300">נוסחאות טיילור ותקלות</button>
+        <button onclick="switchTab('ai-diag')" id="tab-ai-diag" class="tab-btn text-purple-400 hover:text-purple-300">אבחון שטח (AI)</button>
     </div>
 
     <!-- ================= MILLING TAB ================= -->
     <div id="content-milling" class="glass-card p-6 md:p-8">
-        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-            <h2 class="text-2xl font-black text-slate-800">מחשבון כרסום מתקדם</h2>
-            <button onclick="clearFields('content-milling')" class="text-sm font-bold text-slate-400 hover:text-red-500 transition-colors">נקה שדות ↺</button>
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+            <div>
+                <h2 class="text-2xl font-black text-slate-100">מחשבון כרסום, הספק מנוע וציר 4</h2>
+                <p class="text-xs text-slate-400 mt-0.5">כולל בדיקת כוח חיתוך סגולי ($K_s$), נפח שבב ($Q$), והמרה למעלות לדקה</p>
+            </div>
+            <button onclick="clearFields('content-milling')" class="text-sm font-bold text-slate-500 hover:text-red-400 transition-colors">נקה שדות ↺</button>
         </div>
         
-        <!-- Strategy & Material -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block text-sm font-bold text-slate-700 mb-2">אסטרטגיית עיבוד</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">כיוון כרסום</label>
                 <select id="mill-strategy" class="modern-input cursor-pointer text-sm">
-                    <option value="shoulder">כרסום כתף (שני משטחים)</option>
-                    <option value="face">כרסום מצח</option>
-                    <option value="plunge">כרסום צלילה</option>
-                    <option value="side">כרסום צדי</option>
-                    <option value="multi-master">כרסום כתף מודולרי (מולטי-מאסטר)</option>
+                    <option value="climb">עם כיוון הסיבוב (Climb - מומלץ ל-CNC)</option>
+                    <option value="conventional">נגד כיוון הסיבוב (Conventional)</option>
+                    <option value="face">כרסום פנים / מצח (Face Mill)</option>
                 </select>
             </div>
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block text-sm font-bold text-slate-700 mb-2">אופי הפעולה</label>
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">סוג פעולה</label>
                 <select id="mill-op-type" class="modern-input cursor-pointer text-sm">
                     <option value="roughing">עיבוד גס (Roughing)</option>
-                    <option value="finishing">גימור (Finishing)</option>
+                    <option value="finishing">עיבוד גמר / פיניש (Finishing)</option>
                 </select>
             </div>
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block text-sm font-bold text-slate-700 mb-2">חומר גלם</label>
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">חומר גלם</label>
                 <select id="mill-material" class="modern-input cursor-pointer text-sm">
-                    <option value="general">פלדה כללית</option>
-                    <option value="4340">פלדה 4340</option>
-                    <option value="H13">פלדת כלים H13</option>
-                    <option value="O1">פלדת כלים O1</option>
-                    <option value="aluminum">אלומיניום / אל-ברזלי</option>
+                    <option value="4340" selected>פלדה 4340 (סגסוגת)</option>
+                    <option value="general">פלדת פחמן (1020/1045)</option>
+                    <option value="stainless">נירוסטה (פלב"ם 303/316)</option>
+                    <option value="aluminum">סגסוגות אלומיניום</option>
                 </select>
             </div>
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block text-sm font-bold text-slate-700 mb-2">מצב חומר</label>
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">קשיות חומר</label>
                 <select id="mill-condition" class="modern-input cursor-pointer text-sm">
-                    <option value="annealed">רך / מנורמל</option>
-                    <option value="hard45">מוקשה בינוני (~45 HRC)</option>
-                    <option value="hard55">מוקשה מאוד (55+ HRC)</option>
+                    <option value="hard55" selected>מוקשה (45-55 HRC)</option>
+                    <option value="medium35">מטופלת (28-40 HRC)</option>
+                    <option value="annealed">רך / מנורמל (עד 200 HB)</option>
                 </select>
             </div>
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block text-sm font-bold text-slate-700 mb-2">קירור</label>
-                <select id="mill-coolant" class="modern-input cursor-pointer text-sm">
-                    <option value="emulsion">אמולסיה (מים+שמן)</option>
-                    <option value="air">אוויר (Air Blast)</option>
-                    <option value="dry">יבש</option>
-                    <option value="oil">שמן נקי</option>
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700 sm:col-span-2 md:col-span-4">
+                <label class="block text-xs font-bold text-cyan-300 mb-1.5">❄️ שיטת קירור / שימון במכונה</label>
+                <select id="mill-coolant" class="modern-input cursor-pointer text-sm border-cyan-800/50">
+                    <option value="emulsion" selected>אמולסיה רגילה (Flood Coolant - הצפה)</option>
+                    <option value="tsc">קירור פנימי בלחץ גבוה (Through-Spindle / TSC)</option>
+                    <option value="air">אוויר דחוס / יבש (Air / Dry - מומלץ לפלדה מוקשית)</option>
+                    <option value="oil">שמן חיתוך / מינימום שימון (MQL / Neat Oil)</option>
                 </select>
             </div>
         </div>
 
-        <!-- Tool Geometry -->
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">נתוני כלי</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <!-- Core Tool & Geometry Inputs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">קוטר <span class="text-blue-500">(D)</span></label>
-                <input type="number" id="mill-d" placeholder='מ"מ' class="modern-input text-center text-lg">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">קוטר כלי <span class="text-blue-400">(D)</span> *</label>
+                <input type="number" id="mill-d" step="0.1" placeholder='מ"מ' class="modern-input text-center text-lg">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">רדיוס פינה <span class="text-blue-500">(R)</span></label>
-                <input type="number" id="mill-r" placeholder='מ"מ' class="modern-input text-center text-lg">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">מספר שיניים <span class="text-blue-400">(Z)</span></label>
+                <input type="number" id="mill-z" value="4" step="1" class="modern-input text-center text-lg">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">שיניים <span class="text-blue-500">(Z)</span></label>
-                <input type="number" id="mill-z" placeholder="Z" class="modern-input text-center text-lg">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">אורך הבלטה <span class="text-amber-400">(L)</span></label>
+                <input type="number" id="mill-stickout" step="1" placeholder='מ"מ (אופציונלי)' class="modern-input text-center text-base">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">הבלטה <span class="text-orange-500">(L)</span> אופציונלי</label>
-                <input type="number" id="mill-stickout" placeholder='מ"מ (Stick-out)' class="modern-input text-center text-lg bg-orange-50/50 border-orange-100 focus:border-orange-400">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">קוטר ציר 4 <span class="text-cyan-400">(A/C)</span></label>
+                <input type="number" id="mill-rotary-d" step="0.1" placeholder='מ"מ (אופציונלי)' class="modern-input text-center text-base">
             </div>
         </div>
 
-        <!-- Cutting Conditions (Catalog) -->
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">תנאי חיתוך מהקטלוג (לא חובה)</h3>
-        <div class="grid grid-cols-2 gap-4 mb-8">
-            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 transition focus-within:border-blue-400">
-                <label class="block text-sm font-bold text-blue-900 mb-1">מהירות חיתוך <span class="text-blue-600">(Vc)</span></label>
-                <input type="number" id="mill-vc" placeholder="m/min" class="modern-input bg-white text-lg text-center">
+        <!-- Cut Depth, Width & Machine Power -->
+        <div class="grid grid-cols-3 gap-4 mb-6 bg-slate-800/40 p-4 rounded-2xl border border-slate-700/70">
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">עומק חיתוך <span class="text-amber-400">(ap)</span></label>
+                <input type="number" id="mill-ap" step="0.1" placeholder='מ"מ' class="modern-input text-center text-base">
             </div>
-            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 transition focus-within:border-emerald-400">
-                <label class="block text-sm font-bold text-emerald-900 mb-1">קידמה לשן <span class="text-emerald-600">(fz)</span></label>
-                <input type="number" id="mill-fz" step="0.01" placeholder="mm/t" class="modern-input bg-white text-lg text-center">
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">רוחב חיתוך <span class="text-amber-400">(ae)</span></label>
+                <input type="number" id="mill-ae" step="0.1" placeholder='מ"מ' class="modern-input text-center text-base">
             </div>
-        </div>
-
-        <!-- Depth of Cut - Side by side on all screens -->
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">עומקי חיתוך (אופציונלי - לפיצוי שבב וחישוב MRR)</h3>
-        <div class="grid grid-cols-2 gap-3 mb-8">
-            <div class="bg-white p-3 md:p-5 rounded-2xl border-2 border-slate-100 hover:border-blue-300 transition-colors">
-                <label class="block text-xs md:text-sm font-black text-slate-800 mb-1">עומק אקסיאלי <span class="text-blue-600">(Ap)</span></label>
-                <p class="text-[10px] md:text-xs text-slate-500 mb-2 font-medium leading-tight h-8">חדירת הכלי מטה לתוך החומר (ציר Z).</p>
-                <input type="number" id="mill-ap" placeholder='מ"מ' class="modern-input px-2 text-center">
-            </div>
-            <div class="bg-white p-3 md:p-5 rounded-2xl border-2 border-slate-100 hover:border-indigo-300 transition-colors">
-                <label class="block text-xs md:text-sm font-black text-slate-800 mb-1">רוחב רדיאלי <span class="text-indigo-600">(Ae)</span></label>
-                <p class="text-[10px] md:text-xs text-slate-500 mb-2 font-medium leading-tight h-8">רוחב המגע הצידי (למשל: חצי קוטר).</p>
-                <input type="number" id="mill-ae" placeholder='מ"מ' class="modern-input px-2 text-center">
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">הספק מכונה <span class="text-amber-400">(HP)</span></label>
+                <input type="number" id="mill-hp" step="0.5" placeholder='כ"ס (למשל 15)' class="modern-input text-center text-base">
             </div>
         </div>
 
-        <!-- ISCAR Grades -->
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">סוג ציפוי ותכונות כלי (בחירה מרובה אפשרית)</h3>
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-8">
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC900" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC900</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC903" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC903</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC1011" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC1011</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC830" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC830</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC330" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC330</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC808" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC808</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC810" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC810</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="IC5100" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">IC5100</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="DT7150" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">DT7150</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="CF" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">CF (תכונה)</div></label>
-            <label class="cursor-pointer"><input type="checkbox" name="mill-grade" value="UF" class="peer sr-only"><div class="text-center py-2 px-1 border-2 border-slate-200 bg-white rounded-xl peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 font-bold text-xs transition">UF (ציפוי)</div></label>
+        <h3 class="text-xs font-black text-slate-500 mb-2 uppercase tracking-wider pl-1">תנאי חיתוך ידניים (אופציונלי - השאר ריק לחישוב אוטומטי)</h3>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-blue-900/20 p-3.5 rounded-2xl border border-blue-800/50">
+                <label class="block text-xs font-bold text-blue-300 mb-1">מהירות חיתוך <span class="text-blue-400">(Vc)</span></label>
+                <input type="number" id="mill-vc" placeholder="m/min" class="modern-input bg-slate-900 text-lg text-center">
+            </div>
+            <div class="bg-emerald-900/20 p-3.5 rounded-2xl border border-emerald-800/50">
+                <label class="block text-xs font-bold text-emerald-300 mb-1">קידמה לשן <span class="text-emerald-400">(fz)</span></label>
+                <input type="number" id="mill-fz" step="0.001" placeholder="mm/tooth" class="modern-input bg-slate-900 text-lg text-center">
+            </div>
         </div>
 
-        <button onclick="calculateMilling()" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-black text-lg py-4 rounded-2xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5">סכם נתוני חיתוך והפק המלצות</button>
-
-        <div id="mill-results" class="mt-8 hidden"></div>
+        <button onclick="calculateMilling()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב נתוני כרסום והספק</button>
+        <div id="mill-results" class="mt-6 space-y-3 hidden"></div>
     </div>
 
     <!-- ================= TURNING TAB ================= -->
     <div id="content-turning" class="glass-card p-6 md:p-8 hidden-tab">
-        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-            <h2 class="text-2xl font-black text-slate-800">מחשבון חריטה</h2>
-            <button onclick="clearFields('content-turning')" class="text-sm font-bold text-slate-400 hover:text-red-500 transition-colors">נקה שדות ↺</button>
-        </div>
-        
-        <div class="mb-6">
-            <label class="block text-sm font-bold text-slate-700 mb-2">אופי הפעולה</label>
-            <select id="turn-op-type" class="modern-input cursor-pointer">
-                <option value="roughing">חריטה גסה (Roughing)</option>
-                <option value="finishing">חריטת גימור (Finishing)</option>
-            </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">קוטר חלק <span class="text-blue-500">(D)</span></label>
-                <input type="number" id="turn-d" placeholder='מ"מ' class="modern-input text-center text-lg">
+                <h2 class="text-2xl font-black text-slate-100">מחשבון חריטה וחיזוי טיב שטח ($R_a$)</h2>
+                <p class="text-xs text-slate-400 mt-0.5">כולל חישוב דרגת חספוס ISO לפי רדיוס פינת הסכין ושטח חתך שבב</p>
             </div>
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">עומק חיתוך <span class="text-blue-500">(Ap)</span></label>
-                <input type="number" id="turn-ap" placeholder='מ"מ' class="modern-input text-center text-lg">
-            </div>
+            <button onclick="clearFields('content-turning')" class="text-sm font-bold text-slate-500 hover:text-red-400 transition-colors">נקה שדות ↺</button>
         </div>
 
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">תנאי חיתוך מהקטלוג (לא חובה)</h3>
-        <div class="grid grid-cols-2 gap-4 mb-8">
-            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
-                <label class="block text-sm font-bold text-blue-900 mb-1">מהירות <span class="text-blue-600">(Vc)</span></label>
-                <input type="number" id="turn-vc" placeholder="m/min" class="modern-input bg-white text-lg text-center">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">אופי הפעולה</label>
+                <select id="turn-op-type" class="modern-input cursor-pointer text-sm">
+                    <option value="roughing">חריטה גסה (Roughing)</option>
+                    <option value="finishing">חריטת גמר / פיניש (Finishing)</option>
+                </select>
             </div>
-            
-            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
-                <label class="block text-sm font-bold text-emerald-900 mb-1">קידמה לסיבוב <span class="text-emerald-600">(fn)</span></label>
-                <input type="number" id="turn-fn" step="0.01" placeholder="mm/rev" class="modern-input bg-white text-lg text-center">
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">חומר גלם</label>
+                <select id="turn-material" class="modern-input cursor-pointer text-sm">
+                    <option value="4340" selected>פלדה 4340 (סגסוגת קשה)</option>
+                    <option value="general">פלדת פחמן (1020/1045)</option>
+                    <option value="stainless">נירוסטה (פלב"ם)</option>
+                    <option value="aluminum">אלומיניום</option>
+                </select>
             </div>
-        </div>
-
-        <button onclick="calculateTurning()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב נתוני חריטה</button>
-        <div id="turn-results" class="mt-6 space-y-3 hidden"></div>
-    </div>
-
-    <!-- ================= DRILLING TAB ================= -->
-    <div id="content-drilling" class="glass-card p-6 md:p-8 hidden-tab">
-        <h2 class="text-2xl font-black text-slate-800 mb-2">חישוב קדיחה מקדימה (Pre-Drill)</h2>
-        <p class="text-slate-500 mb-8 border-b pb-4">מבוסס על נוסחת הפסיעה לתכנון הברגות (Nominal - Pitch).</p>
-
-        <div class="max-w-sm mx-auto">
-            <label class="block text-sm font-bold text-slate-700 mb-2">בחר הברגה מטרית (M)</label>
-            <select id="thread-select" class="modern-input text-lg cursor-pointer mb-6" onchange="calculateThread()">
-                <option value="" disabled selected>-- בחר הברגה --</option>
-                <option value="2|0.4">M2 (פסיעה 0.40)</option>
-                <option value="2.5|0.45" class="bg-yellow-50 font-bold text-yellow-800">M2.5 (פסיעה 0.45)</option>
-                <option value="3|0.5">M3 (פסיעה 0.50)</option>
-                <option value="4|0.7">M4 (פסיעה 0.70)</option>
-                <option value="5|0.8">M5 (פסיעה 0.80)</option>
-                <option value="6|1.0">M6 (פסיעה 1.00)</option>
-                <option value="8|1.25">M8 (פסיעה 1.25)</option>
-                <option value="10|1.5">M10 (פסיעה 1.50)</option>
-                <option value="12|1.75">M12 (פסיעה 1.75)</option>
-                <option value="16|2.0">M16 (פסיעה 2.00)</option>
-            </select>
-            
-            <div id="thread-result" class="hidden text-center p-6 bg-blue-50 rounded-2xl border border-blue-100">
-                <span class="block text-sm text-blue-800 font-bold mb-2">קוטר מקדח נדרש לטפיחה:</span>
-                <span id="thread-value" class="text-5xl font-black text-blue-600"></span><span class="text-xl text-blue-400 font-bold ml-1">מ"מ</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= THREAD MILLING TAB ================= -->
-    <div id="content-thread-milling" class="glass-card p-6 md:p-8 hidden-tab">
-        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-            <h2 class="text-2xl font-black text-slate-800">כרסום הברגה (Thread Milling)</h2>
-            <button onclick="clearFields('content-thread-milling')" class="text-sm font-bold text-slate-400 hover:text-red-500 transition-colors">נקה ↺</button>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
-                <h3 class="font-bold text-indigo-900 mb-2">סוג הברגה</h3>
-                <div class="flex gap-4">
-                    <label class="flex-1 cursor-pointer">
-                        <input type="radio" name="tm-type" value="internal" class="peer sr-only" checked>
-                        <div class="text-center py-2 px-2 border-2 border-indigo-200 bg-white rounded-xl peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 font-bold transition text-sm">פנימית</div>
-                    </label>
-                    <label class="flex-1 cursor-pointer">
-                        <input type="radio" name="tm-type" value="external" class="peer sr-only">
-                        <div class="text-center py-2 px-2 border-2 border-indigo-200 bg-white rounded-xl peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 font-bold transition text-sm">חיצונית</div>
-                    </label>
-                </div>
-            </div>
-            
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <label class="block font-bold text-slate-700 mb-2">סוג חומר</label>
-                <select id="tm-material" class="modern-input cursor-pointer text-sm">
-                    <option value="general">פלדה כללית</option>
-                    <option value="hard">פלדה קשה / אל חלד</option>
-                    <option value="aluminum">אלומיניום / אל-ברזלי</option>
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-cyan-300 mb-1.5">❄️ שיטת קירור</label>
+                <select id="turn-coolant" class="modern-input cursor-pointer text-sm border-cyan-800/50">
+                    <option value="emulsion" selected>אמולסיה רגילה (הצפה)</option>
+                    <option value="tsc">לחץ גבוה מכוון לשימה (HP)</option>
+                    <option value="air">עבודה יבשה / אוויר (Dry)</option>
+                    <option value="oil">שמן חיתוך (Oil)</option>
                 </select>
             </div>
         </div>
 
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">נתוני הברגה וכלי (חובה)</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">קוטר נומינלי</label>
-                <input type="number" id="tm-d-thread" placeholder='מ"מ' class="modern-input text-center font-black border-indigo-200">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">קוטר חלק <span class="text-blue-400">(D)</span> *</label>
+                <input type="number" id="turn-d" placeholder='מ"מ' class="modern-input text-center text-lg">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">קוטר כלי (Dc)</label>
-                <input type="number" id="tm-d-tool" placeholder='מ"מ' class="modern-input text-center font-black border-indigo-200">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">רדיוס פינת סכין <span class="text-purple-400">(R)</span></label>
+                <select id="turn-radius" class="modern-input text-center text-base">
+                    <option value="0.2">0.2 מ"מ (עדין מאוד)</option>
+                    <option value="0.4" selected>0.4 מ"מ (סטנדרט גמר)</option>
+                    <option value="0.8">0.8 מ"מ (סטנדרט גס)</option>
+                    <option value="1.2">1.2 מ"מ (גס כבד)</option>
+                </select>
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">פסיעה (Pitch)</label>
-                <input type="number" id="tm-pitch" placeholder='מ"מ' class="modern-input text-center">
-            </div>
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1 text-center">מספר שיניים (Z)</label>
-                <input type="number" id="tm-z" placeholder='Z' class="modern-input text-center">
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">עומק חיתוך <span class="text-amber-400">(ap)</span></label>
+                <input type="number" id="turn-ap" step="0.1" placeholder='מ"מ (רדיאלי)' class="modern-input text-center text-base">
             </div>
         </div>
 
-        <h3 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-wider pl-1">תנאי חיתוך מהקטלוג (לא חובה)</h3>
-        <div class="grid grid-cols-2 gap-4 mb-8">
-            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                <label class="block text-sm font-bold text-blue-900 mb-1">מהירות <span class="text-blue-600">(Vc)</span></label>
-                <input type="number" id="tm-vc" placeholder='m/min' class="modern-input bg-white text-center">
+        <h3 class="text-xs font-black text-slate-500 mb-2 uppercase tracking-wider pl-1">תנאי חיתוך ידניים (אופציונלי)</h3>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-blue-900/20 p-3.5 rounded-2xl border border-blue-800/50">
+                <label class="block text-xs font-bold text-blue-300 mb-1">מהירות חיתוך <span class="text-blue-400">(Vc)</span></label>
+                <input type="number" id="turn-vc" placeholder="m/min" class="modern-input bg-slate-900 text-lg text-center">
             </div>
-            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
-                <label class="block text-sm font-bold text-emerald-900 mb-1">קידמה לשן <span class="text-emerald-600">(fz)</span></label>
-                <input type="number" id="tm-fz" step="0.01" placeholder='mm/tooth' class="modern-input bg-white text-center">
+            <div class="bg-emerald-900/20 p-3.5 rounded-2xl border border-emerald-800/50">
+                <label class="block text-xs font-bold text-emerald-300 mb-1">קידמה לסיבוב <span class="text-emerald-400">(fn)</span></label>
+                <input type="number" id="turn-fn" step="0.01" placeholder="mm/rev" class="modern-input bg-slate-900 text-lg text-center">
             </div>
         </div>
 
-        <button onclick="calculateThreadMilling()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב פיצוי קידמה (Center Feed)</button>
-
-        <div id="tm-results" class="mt-6 space-y-4 hidden"></div>
+        <button onclick="calculateTurning()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב נתוני חריטה וטיב שטח</button>
+        <div id="turn-results" class="mt-6 space-y-3 hidden"></div>
     </div>
 
-    <!-- ================= GRINDING TAB ================= -->
-    <div id="content-grinding" class="glass-card p-6 md:p-8 hidden-tab">
-        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-            <h2 class="text-2xl font-black text-slate-800">מחשבון השחזה מתקדם</h2>
-            <button onclick="clearFields('content-grinding')" class="text-sm font-bold text-slate-400 hover:text-red-500 transition-colors">נקה שדות ↺</button>
+    <!-- ================= DRILLING & THREADING TAB ================= -->
+    <div id="content-drilling" class="glass-card p-6 md:p-8 hidden-tab">
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+            <div>
+                <h2 class="text-2xl font-black text-slate-100">קידוח, רימר וכרסום הברגה</h2>
+                <p class="text-xs text-slate-400 mt-0.5">כולל הפחתת מהירות אוטומטית לקדח עמוק ($L/D$) ופיצוי מרכז בהברגה</p>
+            </div>
+            <button onclick="clearFields('content-drilling')" class="text-sm font-bold text-slate-500 hover:text-red-400 transition-colors">נקה שדות ↺</button>
         </div>
 
-        <div class="mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-100">
-            <label class="block text-sm font-bold text-slate-700 mb-2">סוג השחזה</label>
-            <select id="grind-type" class="modern-input cursor-pointer" onchange="toggleGrindFields()">
-                <option value="cylindrical">השחזה היקפית (עגולה / Cylindrical)</option>
-                <option value="surface">השחזת שטחים (Surface)</option>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">סוג כלי / פעולה</label>
+                <select id="drill-tool-type" class="modern-input cursor-pointer text-sm">
+                    <option value="solid_drill" selected>מקדח מתק"ש סוליד (Carbide)</option>
+                    <option value="hss_drill">מקדח פלדה מהירה (HSS)</option>
+                    <option value="spot_drill">ספוט-דריל (מקדח מרכוז)</option>
+                    <option value="reamer">רימר / מקדד (Reamer - גימור קדח)</option>
+                    <option value="thread_mill">כרסום הברגה (Thread Mill)</option>
+                </select>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-slate-400 mb-1.5">חומר גלם</label>
+                <select id="drill-material" class="modern-input cursor-pointer text-sm">
+                    <option value="4340" selected>פלדה 4340 (סגסוגת קשה)</option>
+                    <option value="general">פלדת פחמן (1020/1045)</option>
+                    <option value="stainless">נירוסטה (פלב"ם)</option>
+                    <option value="aluminum">אלומיניום</option>
+                </select>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
+                <label class="block text-xs font-bold text-cyan-300 mb-1.5">❄️ שיטת קירור</label>
+                <select id="drill-coolant" class="modern-input cursor-pointer text-sm border-cyan-800/50">
+                    <option value="emulsion" selected>אמולסיה חיצונית (הצפה)</option>
+                    <option value="tsc">קירור פנימי דרך המקדח (IK)</option>
+                    <option value="oil">שמן חיתוך / משחת הברגה</option>
+                    <option value="air">אוויר דחוס / יבש</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">קוטר כלי <span class="text-blue-400">(D)</span> *</label>
+                <input type="number" id="drill-d" step="0.1" placeholder='מ"מ' class="modern-input text-center text-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">עומק קדח <span class="text-orange-400">(L)</span></label>
+                <input type="number" id="drill-depth" step="1" placeholder='מ"מ (אופציונלי)' class="modern-input text-center text-base">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1 text-center">מספר שיניים <span class="text-blue-400">(Z)</span></label>
+                <input type="number" id="drill-z" value="2" step="1" class="modern-input text-center text-lg">
+            </div>
+        </div>
+        
+        <!-- Only for Thread Milling -->
+        <div id="thread-mill-options" class="hidden bg-fuchsia-900/20 p-4 rounded-2xl border border-fuchsia-800/50 mb-6">
+            <label class="block text-xs font-bold text-fuchsia-300 mb-2 text-center">קוטר ההברגה הנומינלי (למשל 10 עבור M10)</label>
+            <input type="number" id="thread-major-d" placeholder='קוטר הברגה במ"מ' class="modern-input text-center text-lg bg-slate-900 mb-3">
+            <div class="flex gap-4 justify-center">
+                <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-300"><input type="radio" name="threadPos" value="internal" checked> הברגה פנימית (מאיט מרכז)</label>
+                <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-300"><input type="radio" name="threadPos" value="external"> הברגה חיצונית (מאיץ מרכז)</label>
+            </div>
+        </div>
+
+        <h3 class="text-xs font-black text-slate-500 mb-2 uppercase tracking-wider pl-1">תנאי חיתוך ידניים (אופציונלי)</h3>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-blue-900/20 p-3.5 rounded-2xl border border-blue-800/50">
+                <label class="block text-xs font-bold text-blue-300 mb-1">מהירות חיתוך <span class="text-blue-400">(Vc)</span></label>
+                <input type="number" id="drill-vc" placeholder="m/min" class="modern-input bg-slate-900 text-lg text-center">
+            </div>
+            <div class="bg-emerald-900/20 p-3.5 rounded-2xl border border-emerald-800/50">
+                <label class="block text-xs font-bold text-emerald-300 mb-1">קידמה לשן <span class="text-emerald-400">(fz)</span></label>
+                <input type="number" id="drill-fz" step="0.001" placeholder="mm/tooth" class="modern-input bg-slate-900 text-lg text-center">
+            </div>
+        </div>
+
+        <button onclick="calculateDrilling()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב נתוני קידוח / הברגה</button>
+        <div id="drill-results" class="mt-6 space-y-3 hidden"></div>
+    </div>
+
+    <!-- ================= METRIC THREADS (M) TAB ================= -->
+    <div id="content-threads" class="glass-card p-6 md:p-8 hidden-tab border-t-4 border-t-fuchsia-500">
+        <div class="mb-6 pb-4 border-b border-slate-700">
+            <h2 class="text-2xl font-black text-slate-100">מחשבון קידוח מקדים להברגות <span class="text-fuchsia-400">(M)</span></h2>
+            <p class="text-xs text-slate-400 mt-0.5">בחר גודל הברגה כדי לקבל מיד את קוטר המקדח הנדרש (למברז רגיל ולמברז ערגול)</p>
+        </div>
+
+        <div class="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 mb-6">
+            <label class="block text-sm font-bold text-fuchsia-300 mb-2">בחר מידת הברגה (תקן ISO מטרי):</label>
+            <select id="m-thread-selector" onchange="calculateMetricThread()" class="modern-input text-lg cursor-pointer border-fuchsia-500/50">
+                <option value="" disabled selected>-- בחר הברגה מהרשימה (למשל M6, M8, M10...) --</option>
+                <optgroup label="הברגות מטריות רגילות (Coarse)">
+                    <option value="2|0.4">M2 × 0.4</option>
+                    <option value="2.5|0.45">M2.5 × 0.45</option>
+                    <option value="3|0.5">M3 × 0.5</option>
+                    <option value="4|0.7">M4 × 0.7</option>
+                    <option value="5|0.8">M5 × 0.8</option>
+                    <option value="6|1.0">M6 × 1.0</option>
+                    <option value="8|1.25">M8 × 1.25</option>
+                    <option value="10|1.5">M10 × 1.5</option>
+                    <option value="12|1.75">M12 × 1.75</option>
+                    <option value="14|2.0">M14 × 2.0</option>
+                    <option value="16|2.0">M16 × 2.0</option>
+                    <option value="18|2.5">M18 × 2.5</option>
+                    <option value="20|2.5">M20 × 2.5</option>
+                    <option value="24|3.0">M24 × 3.0</option>
+                </optgroup>
+                <optgroup label="הברגות מטריות עדינות (Fine)">
+                    <option value="6|0.75">M6 × 0.75 (עדין)</option>
+                    <option value="8|1.0">M8 × 1.0 (עדין)</option>
+                    <option value="10|1.0">M10 × 1.0 (עדין)</option>
+                    <option value="10|1.25">M10 × 1.25 (עדין)</option>
+                    <option value="12|1.25">M12 × 1.25 (עדין)</option>
+                    <option value="12|1.5">M12 × 1.5 (עדין)</option>
+                    <option value="14|1.5">M14 × 1.5 (עדין)</option>
+                    <option value="16|1.5">M16 × 1.5 (עדין)</option>
+                    <option value="20|1.5">M20 × 1.5 (עדין)</option>
+                </optgroup>
             </select>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <!-- Wheel Data -->
-            <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100">
-                <h3 class="font-bold text-blue-900 mb-4 border-b border-blue-200 pb-2">נתוני אופן (גלגל ההשחזה)</h3>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-blue-800 mb-1">קוטר האופן (Dw)</label>
-                        <input type="number" id="grind-wheel-d" placeholder='מ"מ' class="modern-input bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-blue-800 mb-1">סל"ד האופן (Nw)</label>
-                        <input type="number" id="grind-wheel-rpm" placeholder="RPM" class="modern-input bg-white">
-                    </div>
+        <div id="m-thread-result" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Cutting Tap Drill -->
+                <div class="bg-fuchsia-950/40 border-2 border-fuchsia-500/60 p-5 rounded-2xl text-center shadow-lg">
+                    <div class="text-xs font-bold text-fuchsia-300 mb-1">קוטר מקדח למברז חיתוך רגיל</div>
+                    <div class="text-5xl font-black text-white my-2" id="res-cut-drill">0.0</div>
+                    <div class="text-xs text-slate-400">מ"מ (נוסחה: קוטר פחות פסיעה)</div>
+                </div>
+
+                <!-- Forming Tap Drill -->
+                <div class="bg-slate-800/80 border border-slate-600 p-5 rounded-2xl text-center">
+                    <div class="text-xs font-bold text-cyan-300 mb-1">קוטר מקדח למברז ערגול (לחיצה)</div>
+                    <div class="text-4xl font-black text-cyan-400 my-2" id="res-form-drill">0.00</div>
+                    <div class="text-xs text-slate-400">מ"מ (לעבודה ללא שבבים)</div>
                 </div>
             </div>
 
-            <!-- Workpiece Data (Hidden for surface) -->
-            <div id="grind-workpiece-section" class="bg-emerald-50 p-5 rounded-2xl border border-emerald-100">
-                <h3 class="font-bold text-emerald-900 mb-4 border-b border-emerald-200 pb-2">נתוני החלק המעובד</h3>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-emerald-800 mb-1">קוטר החלק (d)</label>
-                        <input type="number" id="grind-work-d" placeholder='מ"מ' class="modern-input bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-emerald-800 mb-1">סל"ד החלק (nw)</label>
-                        <input type="number" id="grind-work-rpm" placeholder="RPM" class="modern-input bg-white">
-                    </div>
+            <div class="bg-slate-800/60 border border-slate-700 p-4 rounded-xl flex justify-around text-center text-sm">
+                <div>
+                    <span class="text-slate-400 block text-xs">פסיעה (Pitch)</span>
+                    <strong class="text-slate-100 text-lg" id="res-pitch">0</strong> <span class="text-xs text-slate-400">מ"מ</span>
+                </div>
+                <div class="border-r border-slate-700"></div>
+                <div>
+                    <span class="text-slate-400 block text-xs">הבלטת מקדח / עומק קדח עיוור</span>
+                    <strong class="text-amber-300 text-base" id="res-extra-depth">+0 מ"מ</strong> <span class="text-xs text-slate-400">מעבר לאורך ההברגה</span>
                 </div>
             </div>
         </div>
+    </div>
 
-        <button onclick="calculateGrinding()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-black text-lg py-4 rounded-2xl shadow-lg transition">חשב מהירויות השחזה</button>
+    <!-- ================= ENGINEERING TOOLS FROM BOOK TAB ================= -->
+    <div id="content-eng-tools" class="glass-card p-6 md:p-8 hidden-tab border-t-4 border-t-amber-500">
+        <h2 class="text-2xl font-black text-slate-100 mb-1">כלים הנדסיים ופתרון תקלות <span class="text-amber-400">(מרצפת הייצור)</span></h2>
+        <p class="text-slate-400 text-xs mb-6 pb-4 border-b border-slate-700">חישוב הארכת חיי שימה (נוסחת טיילור) ומדריך פתרון בעיות קידוח וכרסום.</p>
 
-        <div id="grind-results" class="mt-6 space-y-4 hidden"></div>
+        <!-- Taylor Tool Life Calculator -->
+        <div class="bg-slate-800/70 p-5 rounded-2xl border border-slate-700 mb-6">
+            <h3 class="text-lg font-bold text-amber-300 mb-2">⏱️ מחשבון הארכת חיי שימה (נוסחת טיילור)</h3>
+            <p class="text-xs text-slate-400 mb-4">נתוני קטלוג מבוססים לרוב על 15 דקות עבודה לשימה. חשב בכמה להוריד את המהירות ($V_c$) כדי שהשימה תחזיק מעמד זמן ארוך יותר (למשל בסדרה ארוכה או חלק יקר).</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Vc קטלוגי ($V_{c1}$)</label>
+                    <input type="number" id="taylor-vc1" value="160" class="modern-input text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">זמן קטלוגי בדק' ($T_1$)</label>
+                    <input type="number" id="taylor-t1" value="15" class="modern-input text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">זמן רצוי בדק' ($T_2$)</label>
+                    <input type="number" id="taylor-t2" value="60" class="modern-input text-center border-amber-500/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">סוג חומר (מקדם $k$)</label>
+                    <select id="taylor-k" class="modern-input text-sm">
+                        <option value="0.2" selected>פלדות רגילות (k=0.20)</option>
+                        <option value="0.25">פלדה מוקשית (k=0.25)</option>
+                        <option value="0.3">נירוסטה / פלב"ם (k=0.30)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="calculateTaylor()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl transition">חשב מהירות חיתוך חדשה ($V_{c2}$)</button>
+            <div id="taylor-result" class="mt-3 hidden bg-slate-900 p-3 rounded-xl border border-amber-500/40 text-center"></div>
+        </div>
+
+        <!-- Shop-Floor Troubleshooting Lookup -->
+        <div class="bg-slate-800/70 p-5 rounded-2xl border border-slate-700">
+            <h3 class="text-lg font-bold text-cyan-300 mb-2">🔧 מאתר תקלות ופתרונות ברצפת הייצור</h3>
+            <select id="troubleshoot-select" onchange="showTroubleshoot()" class="modern-input mb-4 cursor-pointer">
+                <option value="" disabled selected>בחר תופעה / תקלה שקורית במכונה...</option>
+                <option value="drill_chip_clog">קידוח: סתימת שבבים בתעלות / שבבים ארוכים מדי</option>
+                <option value="drill_oversize">קידוח: הקדח יוצא גדול מהמידה / שבבים לא שווים</option>
+                <option value="drill_bue">קידוח במתק"ש: החומר נדבק ונמרח על המקדח (BUE)</option>
+                <option value="drill_chisel">קידוח במתק"ש: שבר או שחיקה במרכז המקדח (Chisel Edge)</option>
+                <option value="csink_chatter">שיקוע (פאזה): רעידות וסימני גלים בקדח</option>
+                <option value="mill_backlash">כרסום: מתי עובדים עם כיוון הסיבוב ומתי נגד?</option>
+            </select>
+            <div id="troubleshoot-output" class="hidden bg-slate-900 p-4 rounded-xl border border-cyan-500/40 text-sm text-slate-200 leading-relaxed"></div>
+        </div>
     </div>
 
     <!-- ================= AI DIAGNOSTICS TAB ================= -->
-    <div id="content-ai-diag" class="glass-card p-6 md:p-8 hidden-tab">
-        <h2 class="text-2xl font-black text-slate-800 mb-6 border-b border-slate-100 pb-4">אבחון שטח (AI Vision)</h2>
+    <div id="content-ai-diag" class="glass-card p-6 md:p-8 hidden-tab border-t-4 border-t-purple-500">
+        <h2 class="text-2xl font-black text-slate-100 mb-2">אבחון טיב שטח <span class="text-purple-400">AI</span></h2>
+        <p class="text-slate-400 text-sm mb-6 pb-4 border-b border-slate-700">זיהוי מריחות חומר (BUE) ורעידות (Chatter) על גבי החלק המעובד.</p>
         
-        <div id="ai-upload-options" class="grid grid-cols-2 gap-4 mb-6">
-            <label class="block border-2 border-dashed border-purple-300 rounded-3xl p-6 text-center cursor-pointer hover:bg-purple-50 transition-colors bg-white relative">
-                <input type="file" accept="image/*" capture="environment" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="previewImage(this)">
-                <div class="text-4xl mb-3">📸</div>
-                <p class="text-sm font-bold text-slate-600">צלם במצלמה</p>
-            </label>
-            <label class="block border-2 border-dashed border-blue-300 rounded-3xl p-6 text-center cursor-pointer hover:bg-blue-50 transition-colors bg-white relative">
-                <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="previewImage(this)">
-                <div class="text-4xl mb-3">🖼️</div>
-                <p class="text-sm font-bold text-slate-600">בחר מגלריה</p>
-            </label>
-        </div>
-        
-        <div id="ai-preview-container" class="hidden mb-6 relative w-fit mx-auto">
-            <img id="ai-preview-img" class="mx-auto max-h-48 rounded-xl shadow-md object-contain border-2 border-purple-200" />
-            <button onclick="clearImage()" class="absolute -top-3 -right-3 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md hover:bg-red-600 transition">X</button>
-        </div>
-
-        <div class="mb-8 bg-slate-50 p-5 rounded-2xl border border-slate-100">
-            <label class="block text-sm font-bold text-slate-700 mb-3">סימולציית תוצאת ה-AI (זיהוי פני שטח):</label>
-            <select id="ai-diagnosis-result" class="modern-input cursor-pointer">
-                <option value="chatter">⚠️ זוהו סימני רעידות וגליות (Chatter)</option>
-                <option value="smearing">🔥 זוהו סימני מריחת חומר (Smearing/BUE)</option>
-                <option value="good">✅ טיב שטח תקין ומבריק</option>
-            </select>
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 mb-6">
+            <label class="block text-sm font-bold text-slate-300 mb-4">1. העלה תמונה מרצפת הייצור</label>
+            <div class="flex gap-3">
+                <button type="button" class="flex-1 bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white p-3 rounded-xl flex items-center justify-center gap-2 transition" onclick="document.getElementById('ai-cam').click()">
+                    📸 פתח מצלמה
+                </button>
+                <input type="file" id="ai-cam" accept="image/*" capture="environment" class="hidden" onchange="simulateAI()">
+                
+                <button type="button" class="flex-1 bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white p-3 rounded-xl flex items-center justify-center gap-2 transition" onclick="document.getElementById('ai-gal').click()">
+                    🖼️ גלריה
+                </button>
+                <input type="file" id="ai-gal" accept="image/*" class="hidden" onchange="simulateAI()">
+            </div>
+            
+            <div id="ai-loading" class="hidden mt-4 text-center text-purple-400 font-bold animate-pulse">
+                מנתח תמונה בעזרת מודל ראייה ממוחשבת...
+            </div>
         </div>
 
-        <button onclick="diagnoseSurface()" class="w-full bg-gradient-to-r from-purple-600 to-fuchsia-500 hover:from-purple-700 hover:to-fuchsia-600 text-white font-black text-lg py-4 rounded-2xl shadow-lg shadow-purple-500/30 transition transform hover:-translate-y-0.5">נתח והפק המלצות מקצועיות</button>
-        
-        <div id="ai-results" class="mt-6 space-y-3 hidden"></div>
+        <div id="ai-results" class="hidden bg-slate-900 border border-purple-500/30 p-5 rounded-2xl shadow-[0_0_15px_rgba(168,85,247,0.15)]">
+            <h3 class="text-purple-400 font-black mb-3">תוצאת האבחון: מריחת חומר מוגברת (BUE) / שפשוף</h3>
+            <ul class="space-y-3 text-slate-300 text-sm">
+                <li class="flex gap-2"><span>🔥</span> <b>התאם סל"ד (RPM):</b> בנירוסטה ואלומיניום, מהירות נמוכה מדי גורמת להידבקות חומר (BUE); מהירות גבוהה מדי גורמת לשריפה.</li>
+                <li class="flex gap-2"><span>💦</span> <b>הגבר קירור:</b> ודא זרם אמולסיה ישיר לאזור החיתוך (או אוויר דחוס בפלדה 4340 מוקשית למניעת הלם תרמי).</li>
+                <li class="flex gap-2"><span>⏩</span> <b>בדוק קידמה לשן ($f_z$):</b> קידמה נמוכה מדי גורמת לשן "להחליק" ולשפשף במקום לחתוך שבב.</li>
+            </ul>
+        </div>
     </div>
+
 </div>
 
 <script>
+    // --- Data Matrix Core ---
+    const materialDataDB = {
+        milling: {
+            '4340':      { vc: 110, fzFactor: 0.0035, ks: 485 }, 
+            'general':   { vc: 160, fzFactor: 0.006,  ks: 355 }, 
+            'stainless': { vc: 95,  fzFactor: 0.0045, ks: 470 },
+            'aluminum':  { vc: 400, fzFactor: 0.01,   ks: 110 }  
+        },
+        turning: {
+            '4340':      { vc: 110, fnRough: 0.20, fnFinish: 0.08, ks: 485 },
+            'general':   { vc: 200, fnRough: 0.25, fnFinish: 0.10, ks: 355 },
+            'stainless': { vc: 140, fnRough: 0.18, fnFinish: 0.08, ks: 470 },
+            'aluminum':  { vc: 400, fnRough: 0.35, fnFinish: 0.12, ks: 110 }
+        },
+        drilling: {
+            '4340':      { vcSolid: 45,  vcHss: 17, vcSpot: 90,  fzFactor: 0.005 },
+            'general':   { vcSolid: 85,  vcHss: 25, vcSpot: 120, fzFactor: 0.008 },
+            'stainless': { vcSolid: 40,  vcHss: 16, vcSpot: 80,  fzFactor: 0.005 },
+            'aluminum':  { vcSolid: 150, vcHss: 75, vcSpot: 220, fzFactor: 0.012 }
+        }
+    };
+
+    // --- Live Shop-Floor Override Tips Generator ---
+    function getLiveOverrideBlock(mode) {
+        if (mode === 'milling') {
+            return `
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mt-4">
+                <h4 class="text-xs font-black text-amber-400 mb-2.5 flex items-center gap-1.5">
+                    <span>🎛️</span> תפעול בזמן אמת (כפתורי Override בבקר):
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-red-950/25 border border-red-900/50 p-3 rounded-xl">
+                        <strong class="text-red-300 block mb-1">🔊 אם יש רעש חריקה / רעידות (Chatter):</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>הורד סל"ד (Spindle)</strong> ב-10% עד 20% כדי לשבור את התדר.</li>
+                            <li><strong>העלה קידמה (Feed)</strong> ב-10% עד 15% – העמסת השן מייצבת את הכרסום בתוך החומר.</li>
+                            <li>ודא שאתה עובד <strong>עם כיוון הסיבוב</strong> ושההבלטה קצרה ככל האפשר.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-950/25 border border-purple-900/50 p-3 rounded-xl">
+                        <strong class="text-purple-300 block mb-1">✨ אם טיב השטח גס / מרוח / שרוף:</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>טיב גס (פסים):</strong> הורד קידמה (Feed) ב-20% והעלה סל"ד ב-10%.</li>
+                            <li><strong>חומר נדבק/נמרח:</strong> הגבר נוזל קירור ישירות לכלי והעלה סל"ד מעט.</li>
+                            <li><strong>שבבים כחולים / חום גבוה:</strong> הורד סל"ד ב-15% כדי להאריך חיי שימה.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>`;
+        } else if (mode === 'turning') {
+            return `
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mt-4">
+                <h4 class="text-xs font-black text-amber-400 mb-2.5 flex items-center gap-1.5">
+                    <span>🎛️</span> תפעול בזמן אמת (כפתורי Override במחרטה):
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-red-950/25 border border-red-900/50 p-3 rounded-xl">
+                        <strong class="text-red-300 block mb-1">🔊 אם יש רעש צורם / רעידות בחלק:</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>הורד סל"ד (Spindle)</strong> ב-15% עד 25% מיד.</li>
+                            <li><strong>העלה קידמה (Feed)</strong> ב-10% כדי "לנעול" את הסכין בחומר.</li>
+                            <li>בדוק שהסכין בגובה מרכז מדויק ושהחלק לא בולט מדי מהפוטר ללא עוקץ.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-950/25 border border-purple-900/50 p-3 rounded-xl">
+                        <strong class="text-purple-300 block mb-1">✨ אם טיב השטח לא חלק / שבבים מסתבכים:</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>פסים גסים (הברגה):</strong> הורד קידמה (Feed) או עבור לסכין עם רדיוס גדול יותר.</li>
+                            <li><strong>חומר נדבק לסכין (BUE):</strong> העלה סל"ד ב-15% והגבר קירור.</li>
+                            <li><strong>שבבים ארוכים שמסתבכים:</strong> העלה קידמה ב-15% כדי לשבור את השבב.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            return `
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mt-4">
+                <h4 class="text-xs font-black text-amber-400 mb-2.5 flex items-center gap-1.5">
+                    <span>🎛️</span> תפעול בזמן אמת בקידוח:
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                    <div class="bg-red-950/25 border border-red-900/50 p-3 rounded-xl">
+                        <strong class="text-red-300 block mb-1">🔊 אם יש רעש חריקה / דפיקות בקדח:</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li><strong>הורד סל"ד (Spindle)</strong> ב-20% מיד (במיוחד בכניסה וביציאה).</li>
+                            <li><strong>הורד קידמה (Feed)</strong> ב-15% כדי להקל על מרכז המקדח.</li>
+                            <li>הפעל "נקירות" (Peck G83) כדי שהשבבים לא ייתקעו בתעלות.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-950/25 border border-purple-900/50 p-3 rounded-xl">
+                        <strong class="text-purple-300 block mb-1">✨ אם דופן הקדח מחוספסת / הקדח מתרחב:</strong>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1">
+                            <li>בצע קדח מרכוז מקדים (ספוט-דריל) כדי למנוע בריחה של המקדח.</li>
+                            <li>הגבר לחץ נוזל קירור לשטיפת שבבים שורטים מתוך הקדח.</li>
+                            <li>אם המקדח שורק ביציאה – בדוק אם הקצה שלו שחוק או שרוף.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>`;
+        }
+    }
+
     // --- UI Logic ---
     function switchTab(tabId) {
         document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden-tab'));
-        document.querySelectorAll('[id^="tab-"]').forEach(el => {
-            el.classList.remove('tab-active', 'hover:bg-slate-200', 'hover:bg-purple-100', 'text-purple-600');
-            el.classList.add('hover:bg-slate-200');
-        });
-        
+        document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.remove('tab-active'));
         document.getElementById(`content-${tabId}`).classList.remove('hidden-tab');
-        const activeTabBtn = document.getElementById(`tab-${tabId}`);
-        activeTabBtn.classList.add('tab-active');
-        activeTabBtn.classList.remove('hover:bg-slate-200');
+        document.getElementById(`tab-${tabId}`).classList.add('tab-active');
     }
 
     function clearFields(containerId) {
         document.querySelectorAll(`#${containerId} input`).forEach(input => {
-            if(input.type === 'checkbox' || input.type === 'radio') {
-                if(input.type === 'checkbox') input.checked = false;
-            } else {
-                input.value = '';
-            }
+            if(input.type !== 'radio') input.value = '';
         });
         let resDiv = document.querySelector(`#${containerId} [id$="-results"]`);
         if(resDiv) { resDiv.classList.add('hidden'); resDiv.innerHTML = ''; }
     }
 
-    // --- מנוע החישוב הראשי (כרסום) ---
+    document.getElementById('drill-tool-type').addEventListener('change', function(e) {
+        const tmOptions = document.getElementById('thread-mill-options');
+        if (e.target.value === 'thread_mill') tmOptions.classList.remove('hidden');
+        else tmOptions.classList.add('hidden');
+    });
+
+    function simulateAI() {
+        document.getElementById('ai-loading').classList.remove('hidden');
+        document.getElementById('ai-results').classList.add('hidden');
+        setTimeout(() => {
+            document.getElementById('ai-loading').classList.add('hidden');
+            document.getElementById('ai-results').classList.remove('hidden');
+        }, 1200);
+    }
+
+    // --- Milling Engine ---
     function calculateMilling() {
         const d = parseFloat(document.getElementById('mill-d').value); 
-        const z = parseFloat(document.getElementById('mill-z').value);
+        const z = parseFloat(document.getElementById('mill-z').value) || 4;
         let vc = parseFloat(document.getElementById('mill-vc').value);
         let fz = parseFloat(document.getElementById('mill-fz').value);
+        const stickout = parseFloat(document.getElementById('mill-stickout').value);
+        const rotaryD = parseFloat(document.getElementById('mill-rotary-d').value);
         const ap = parseFloat(document.getElementById('mill-ap').value);
         const ae = parseFloat(document.getElementById('mill-ae').value);
-        const stickout = parseFloat(document.getElementById('mill-stickout').value);
+        const machineHp = parseFloat(document.getElementById('mill-hp').value);
+        
         const material = document.getElementById('mill-material').value;
         const condition = document.getElementById('mill-condition').value;
-        const opType = document.getElementById('mill-op-type').value;
+        const coolant = document.getElementById('mill-coolant').value;
         const strategy = document.getElementById('mill-strategy').value;
+        const opType = document.getElementById('mill-op-type').value;
         const resultsDiv = document.getElementById('mill-results');
         
-        if(!d || !z) {
-            resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl border border-red-200 font-bold">⚠️ נא להזין לפחות קוטר כלי (D) ומספר שיניים (Z) לביצוע חישוב.</div>';
+        if(!d) {
+            resultsDiv.innerHTML = '<div class="bg-red-900/30 text-red-400 p-4 rounded-xl border border-red-800 font-bold">⚠️ נא להזין קוטר כלי (D).</div>';
             resultsDiv.classList.remove('hidden');
-            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
         }
 
         let recommendationsHtml = '';
-        let isAutoSuggested = false;
+        const matObj = materialDataDB.milling[material];
 
-        // --- השלמה אוטומטית ---
+        // Coolant Engineering Rules (Milling)
+        let coolantFactor = 1.0;
+        if (coolant === 'emulsion') {
+            if (condition === 'hard55' || material === 'stainless') {
+                coolantFactor = 0.85;
+                recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">❄️</span><div><strong class="text-amber-400">התאמת קירור (אמולסיה):</strong> בכרסום של פלדה קשה או נירוסטה, אמולסיה גורמת לחימום וקירור מהירים של השן (הלם תרמי וסדקים). המהירות הופחתה ב-15%. אם אפשר – עדיף לעבוד כאן עם <strong>אוויר דחוס</strong>.</div></li>`;
+            } else if (material === 'aluminum') {
+                coolantFactor = 1.15;
+                recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">💦</span><div><strong class="text-cyan-400">קירור באלומיניום:</strong> אמולסיה מעולה למניעת הידבקות השבבים לכרסום ומאפשרת העלאת מהירות.</div></li>`;
+            }
+        } else if (coolant === 'tsc') {
+            coolantFactor = 1.20;
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🚀</span><div><strong class="text-emerald-400">קירור פנימי (TSC):</strong> פינוי שבבים מעולה! המהירות הוגדלה אוטומטית ב-20%.</div></li>`;
+        } else if (coolant === 'air') {
+            if (condition === 'hard55' || material === 'stainless') {
+                coolantFactor = 1.05;
+                recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">💨</span><div><strong class="text-emerald-400">בחירה מעולה:</strong> אוויר דחוס מונע סדקים תרמיים בשימה ושומר על אורך חיי הכלי בחומרים קשים.</div></li>`;
+            } else if (material === 'aluminum') {
+                coolantFactor = 0.75;
+                recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">⚠️</span><div><strong class="text-red-400">זהירות באלומיניום יבש:</strong> ללא אמולסיה או שימון, אלומיניום נוטה להידבק ולסתום את הכלי. המהירות הופחתה.</div></li>`;
+            }
+        } else if (coolant === 'oil') {
+            coolantFactor = 0.90;
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🛢️</span><div><strong class="text-amber-300">שמן חיתוך:</strong> נותן שימון מעולה וטיב שטח חלק במיוחד, אך מפנה פחות חום מאמולסיה – המהירות מותאמת בהתאם.</div></li>`;
+        }
+
+        // Auto-Suggest Logic
         if (!vc || !fz) {
-            isAutoSuggested = true;
-            let baseVc = 150; 
-            let baseFz = d * 0.008; 
+            let effectiveD = Math.min(d, 25); 
+            let baseVc = matObj.vc * coolantFactor;
+            let baseFz = effectiveD * matObj.fzFactor;
 
-            if (material === 'aluminum') { baseVc = 400; baseFz = d * 0.012; }
-            else if (material === '4340' || material === 'H13' || material === 'O1') { baseVc = 100; baseFz = d * 0.007; }
+            if (condition === 'hard55') { baseVc *= 0.55; baseFz *= 0.65; }
+            else if (condition === 'medium35') { baseVc *= 0.80; baseFz *= 0.85; }
+            else if (condition === 'annealed') { baseVc *= 1.15; baseFz *= 1.15; }
 
-            if (condition === 'hard45') { baseVc *= 0.6; baseFz *= 0.7; }
-            else if (condition === 'hard55') { baseVc *= 0.35; baseFz *= 0.5; }
-
-            if (opType === 'finishing') { baseVc *= 1.25; baseFz *= 0.6; }
+            if (opType === 'finishing') { baseVc *= 1.25; baseFz *= 0.55; }
+            if (strategy === 'conventional') { baseVc *= 0.85; baseFz *= 0.85; }
 
             if (!vc) { vc = baseVc; document.getElementById('mill-vc').value = vc.toFixed(1); }
-            if (!fz) { fz = baseFz; document.getElementById('mill-fz').value = fz.toFixed(3); }
+            if (!fz) { fz = baseFz; document.getElementById('mill-fz').value = fz.toFixed(4); }
+            
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🤖</span><div><strong class="text-blue-400">השלמה אוטומטית:</strong> הנתונים חושבו לפי קשיות החומר, שיטת הקירור וסוג הפעולה.</div></li>`;
+        }
+
+        if (strategy === 'conventional') {
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">💡</span><div><strong class="text-cyan-400">טיפ מרצפת הייצור:</strong> כרסום נגד כיוון הסיבוב יוצר יותר חום ושחיקה ומנסה להרים את החלק. במכונות CNC מומלץ תמיד לעבוד <strong>עם כיוון הסיבוב (Climb)</strong> – זה נותן גימור חלק יותר ומאריך את חיי הכלי.</div></li>`;
         }
 
         let rpm = Math.round((vc * 1000) / (Math.PI * d));
         let vf = Math.round(rpm * z * fz);
 
-        if (strategy === 'plunge') {
-             recommendationsHtml += `<li class="flex items-start gap-3"><span class="text-xl">🎯</span><div><strong class="text-slate-800">כרסום צלילה:</strong> עיקר הכוח מופעל אקסיאלית. עבוד בקידמה שמרנית יותר.</div></li>`;
+        // Stick-out L/D Check
+        if (stickout && (stickout / d) > 5) {
+            rpm = Math.round(rpm * 0.7); 
+            vf = Math.round(rpm * z * (fz * 0.7)); 
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">⚠️</span><div><strong class="text-red-400">אזהרת הבלטה ($L/D > 5$):</strong> הכלי בולט מדי! המהירויות הופחתו ב-30% למניעת רעידות ושבירה.</div></li>`;
         }
 
-        let stickoutRatio = stickout ? (stickout / d) : 0;
-        if (stickoutRatio > 5) {
-            rpm = Math.round(rpm * 0.6); vf = Math.round(vf * 0.36); 
-            recommendationsHtml += `<li class="flex items-start gap-3"><span class="text-xl">⚠️</span><div><strong class="text-red-700">סכנת שבירה:</strong> הבלטה חריגה. המהירויות הופחתו ב-40%.</div></li>`;
-        } else if (stickoutRatio > 3) {
-            rpm = Math.round(rpm * 0.8); vf = Math.round(vf * 0.64);
-            recommendationsHtml += `<li class="flex items-start gap-3"><span class="text-xl">💡</span><div><strong class="text-slate-800">הבלטה גבוהה:</strong> המהירויות הופחתו ב-20% ליציבות.</div></li>`;
+        // Rotary Axis Feed
+        let rotaryHtml = '';
+        if (rotaryD && rotaryD > 0) {
+            const degPerMin = Math.round((vf * 360) / (Math.PI * rotaryD));
+            rotaryHtml = `
+            <div class="bg-cyan-950/40 border border-cyan-700/60 p-3.5 rounded-xl mb-4 flex justify-between items-center">
+                <div>
+                    <div class="text-xs font-bold text-cyan-300">קידמה לציר רביעי מסתובב</div>
+                    <div class="text-xs text-slate-400">עבור קוטר עיבוד $\\varnothing ${rotaryD}$ מ"מ</div>
+                </div>
+                <div class="text-2xl font-black text-cyan-300">${degPerMin} <span class="text-sm font-normal">°/min</span></div>
+            </div>`;
         }
 
-        let mrrText = '';
-        if (ap && ae && vf) {
-            const mrr = ((ap * ae * vf) / 1000).toFixed(1);
-            mrrText = `<div class="mt-4 pt-4 border-t border-blue-100 flex justify-between items-center bg-blue-50/50 -mx-5 -mb-5 p-5">
-                        <span class="text-sm font-bold text-slate-500">קצב פינוי חומר (MRR):</span>
-                        <span class="text-xl font-black text-indigo-600">${mrr} cm³/min</span>
-                       </div>`;
-        }
+        // Power & Chip Removal Volume Q
+        let powerHtml = '';
+        if (ap && ae) {
+            const Q_mm3 = ap * ae * vf; 
+            const Q_cm3 = (Q_mm3 / 1000).toFixed(1);
+            const efficiency = 0.80; 
+            const requiredHp = (matObj.ks * ap * ae * fz * z * vc) / (Math.PI * d * 4500 * efficiency);
+            
+            let powerStatus = `<span class="text-emerald-400 font-bold">תקין</span>`;
+            if (machineHp && requiredHp > machineHp) {
+                powerStatus = `<span class="text-red-400 font-black animate-pulse">⚠️ עומס יתר על המנוע! הקטן עומק או רוחב חיתוך</span>`;
+            }
 
-        if (ae && ae < (d / 2) && strategy !== 'plunge') {
-            const recommendedFz = (fz * Math.sqrt(d / ae)).toFixed(3);
-            recommendationsHtml += `<li class="flex items-start gap-3"><span class="text-xl">💡</span><div><strong class="text-slate-800">הידקקות שבב:</strong> Ae נמוך. מומלץ להעלות קידמה ל-${recommendedFz} מ"מ/שן למניעת שפשוף.</div></li>`;
+            powerHtml = `
+            <div class="bg-amber-950/30 border border-amber-700/50 p-4 rounded-xl mb-4">
+                <div class="text-xs font-black text-amber-400 mb-2">בדיקת עומס מנוע וקצב פינוי שבבים</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-900/80 p-2 rounded-lg">
+                        <div class="text-xs text-slate-400">נפח הסרת שבב ($Q$)</div>
+                        <div class="text-lg font-black text-slate-100">${Q_cm3} <span class="text-xs font-normal">סמ"ק/דק'</span></div>
+                    </div>
+                    <div class="bg-slate-900/80 p-2 rounded-lg">
+                        <div class="text-xs text-slate-400">הספק נדרש ($P$)</div>
+                        <div class="text-lg font-black text-amber-400">${requiredHp.toFixed(1)} <span class="text-xs font-normal">כ"ס</span></div>
+                    </div>
+                    <div class="bg-slate-900/80 p-2 rounded-lg col-span-2 sm:col-span-1 flex flex-col justify-center">
+                        <div class="text-xs text-slate-400">סטטוס עומס מנוע</div>
+                        <div class="text-xs mt-0.5">${powerStatus}</div>
+                    </div>
+                </div>
+            </div>`;
         }
-
-        if (isAutoSuggested) {
-            recommendationsHtml += `<li class="flex items-start gap-3"><span class="text-xl">🤖</span><div><strong class="text-blue-700">השלמה אוטומטית:</strong> נתוני החיתוך השלמו לפי סוג החומר כי הושארו ריקים.</div></li>`;
-        }
-
-        if (recommendationsHtml === '') recommendationsHtml = `<li class="flex items-start gap-3"><span class="text-xl">✅</span><span class="text-slate-600 mt-1">הנתונים תקינים לעיבוד יציב.</span></li>`;
 
         let html = `
-        <div class="border-2 border-blue-500 bg-white p-5 rounded-2xl shadow-md relative overflow-hidden mb-6">
-            <div class="absolute top-0 right-0 bg-blue-500 text-white text-xs font-black px-3 py-1 rounded-bl-xl shadow-sm">למכונה</div>
+        <div class="border border-blue-500 bg-slate-800 p-5 rounded-2xl shadow-[0_0_15px_rgba(37,99,235,0.2)] relative overflow-hidden mb-4">
+            <div class="absolute top-0 right-0 bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-bl-xl shadow-sm">נתוני מכונה</div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3 text-center">
-                <div><div class="text-xs font-bold text-slate-400 mb-1">סל"ד (S)</div><div class="text-3xl font-black text-blue-700">${rpm || '-'}</div></div>
-                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה (F)</div><div class="text-3xl font-black text-emerald-600">${vf || '-'}</div></div>
-                <div><div class="text-xs font-bold text-slate-400 mb-1">מ. חיתוך (Vc)</div><div class="text-xl font-bold text-slate-700">${vc.toFixed(1)}</div></div>
-                <div><div class="text-xs font-bold text-slate-400 mb-1">קידמה (fz)</div><div class="text-xl font-bold text-slate-700">${fz.toFixed(3)}</div></div>
-            </div>
-            ${mrrText}
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <h4 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-200 pb-2">המלצות</h4>
-            <ul class="space-y-4 text-sm">${recommendationsHtml}</ul>
-        </div>
-        
-        <!-- כללי ברזל מתקדמים להפעלה -->
-        <div class="mt-5 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-5 shadow-lg border border-slate-700">
-            <h4 class="font-black text-amber-400 text-sm mb-3 flex items-center gap-2">
-                <span class="text-lg">💡</span> כללי ברזל לשליטה בזמן אמת (Override)
-            </h4>
-            <div class="space-y-3 text-slate-300 text-xs leading-relaxed">
-                <p><strong class="text-white">טיב שטח ורעש המכונה:</strong> שים לב תמיד לטיב השטח המתקבל ולרעש. הם האינדיקטורים הטובים ביותר ליציבות ולשחיקה.</p>
-                <p><strong class="text-white">קשר בין סיבובים לקידמה:</strong> קיים קשר ישר בין סל"ד (n) לקידמה (F) דרך הנוסחה <span class="bg-slate-800 text-amber-200 px-1 rounded inline-block font-sans text-sm">\\( F = n \\times z \\times f_z \\)</span>, כאשר \\( f_z \\) הוא הקידמה לשן. שינוי דרסטי בפרמטר אחד מחייב התאמה של השני כדי למנוע שבירת כלי או חיכוך יתר.</p>
-                <p><strong class="text-white">פתרון בעיות במכונה:</strong> כאשר נתקלים בבעיה בטיב השטח, מומלץ להתחיל בשינוי קל של מהירות הסיבוב בלבד (בטווח של \\( \\pm 10\\% \\) עד \\( 20\\% \\)). פעולה זו משנה את תדר התהודה (שוברת רעידות/Chatter) ומקטינה את עובי השבב בפועל לשיפור הגימור, מבלי לשנות את הקידמה הכללית.</p>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">סל"ד (S)</div><div class="text-3xl font-black text-blue-400">${rpm}</div></div>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה (F)</div><div class="text-3xl font-black text-emerald-400">${vf}</div></div>
+                <div><div class="text-xs font-bold text-slate-500 mb-1">מ. חיתוך (Vc)</div><div class="text-xl font-bold text-slate-300">${vc.toFixed(0)}</div></div>
+                <div><div class="text-xs font-bold text-slate-500 mb-1">קידמה (fz)</div><div class="text-xl font-bold text-slate-300">${parseFloat(fz).toFixed(4)}</div></div>
             </div>
         </div>
+        ${rotaryHtml}
+        ${powerHtml}
+        ${recommendationsHtml ? `<div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-sm"><ul class="space-y-2.5 text-sm text-slate-200">${recommendationsHtml}</ul></div>` : ''}
+        ${getLiveOverrideBlock('milling')}
         `;
 
         resultsDiv.innerHTML = html;
         resultsDiv.classList.remove('hidden');
-        // Re-render math formulas if MathJax is loaded
-        if (window.MathJax) {
-            MathJax.typesetPromise([resultsDiv]);
-        }
-        setTimeout(() => { resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // --- מנוע חריטה ---
+    // --- Turning Engine ---
     function calculateTurning() {
         const d = parseFloat(document.getElementById('turn-d').value);
         let vc = parseFloat(document.getElementById('turn-vc').value);
         let fn = parseFloat(document.getElementById('turn-fn').value);
+        const radius = parseFloat(document.getElementById('turn-radius').value);
+        const ap = parseFloat(document.getElementById('turn-ap').value);
         const opType = document.getElementById('turn-op-type').value;
+        const material = document.getElementById('turn-material').value;
+        const coolant = document.getElementById('turn-coolant').value;
         const resultsDiv = document.getElementById('turn-results');
         
         if(!d) {
-            resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl font-bold">⚠️ נא להזין קוטר חלק (D).</div>';
-            resultsDiv.classList.remove('hidden'); 
-            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            return;
+            resultsDiv.innerHTML = '<div class="bg-red-900/30 text-red-400 p-4 rounded-xl border border-red-800 font-bold">⚠️ נא להזין קוטר חלק (D).</div>';
+            resultsDiv.classList.remove('hidden'); return;
         }
 
-        let isAutoSuggested = false;
+        let coolantNote = '';
+        let turnCoolantFactor = 1.0;
+        if (coolant === 'emulsion') {
+            coolantNote = '❄️ <strong>קירור אמולסיה:</strong> בחריטה רציפה (בניגוד לכרסום), אמולסיה מצוינת ומקררת באופן אחיד את השימה.';
+        } else if (coolant === 'tsc') {
+            turnCoolantFactor = 1.25;
+            coolantNote = '🚀 <strong>לחץ גבוה (HP):</strong> שובר שבבים מדהים בנירוסטה וב-4340! מהירות החיתוך הוגדלה ב-25%.';
+        } else if (coolant === 'air') {
+            turnCoolantFactor = 0.85;
+            coolantNote = '💨 <strong>חריטה יבשה:</strong> המהירות הופחתה ב-15% למניעת התחממות יתר ושחיקה מהירה של הסכין.';
+        } else if (coolant === 'oil') {
+            turnCoolantFactor = 0.90;
+            coolantNote = '🛢️ <strong>שמן חיתוך:</strong> משפר משמעותית את טיב השטח ומונע הידבקות חומר לסכין.';
+        }
+
+        const matObj = materialDataDB.turning[material];
         if (!vc || !fn) {
-            isAutoSuggested = true;
-            vc = vc || (opType === 'finishing' ? 250 : 180);
-            fn = fn || (opType === 'finishing' ? 0.1 : 0.3);
-            document.getElementById('turn-vc').value = vc;
-            document.getElementById('turn-fn').value = fn;
+            if (!vc) { vc = (opType === 'finishing' ? matObj.vc * 1.25 : matObj.vc) * turnCoolantFactor; document.getElementById('turn-vc').value = vc.toFixed(0); }
+            if (!fn) { fn = opType === 'finishing' ? matObj.fnFinish : matObj.fnRough; document.getElementById('turn-fn').value = fn; }
         }
 
         let rpm = Math.round((vc * 1000) / (Math.PI * d));
+
+        const rt = (1000 * Math.pow(fn, 2)) / (8 * radius);
+        const ra = rt / 4;
+        
+        let isoGrade = 'N10 (גס)';
+        if (ra <= 0.4) isoGrade = 'N5 (חלק מאוד)';
+        else if (ra <= 0.8) isoGrade = 'N6 (עדין - רמת השחזה)';
+        else if (ra <= 1.6) isoGrade = 'N7 (חלק סטנדרטי)';
+        else if (ra <= 3.2) isoGrade = 'N8 (בינוני סטנדרטי)';
+        else if (ra <= 6.3) isoGrade = 'N9 (גס-בינוני)';
+
+        let chipAreaHtml = '';
+        if (ap && ap > 0) {
+            const chipArea = (ap * fn).toFixed(3);
+            chipAreaHtml = `<div class="text-xs text-slate-300 mt-2 pt-2 border-t border-slate-700">📐 <strong>שטח חתך שבב:</strong> ${chipArea} ממ"ר (כדי שהשבבים יישברו יפה ולא יסתבכו, כדאי שעומק החיתוך יהיה פי 4 עד 10 מהקידמה).</div>`;
+        }
         
         let html = `
-        <div class="border-2 border-slate-800 bg-white p-5 rounded-2xl shadow-md relative overflow-hidden mb-6">
-            <div class="absolute top-0 right-0 bg-slate-800 text-white text-xs font-black px-3 py-1 rounded-bl-xl shadow-sm">למכונה</div>
+        <div class="border border-blue-500 bg-slate-800 p-5 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-bl-xl shadow-sm">למכונה</div>
             <div class="grid grid-cols-2 gap-4 mt-3 text-center">
-                <div><div class="text-xs font-bold text-slate-400 mb-1">סל"ד (G97)</div><div class="text-4xl font-black text-blue-700">${rpm}</div></div>
-                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה (F) mm/rev</div><div class="text-4xl font-black text-emerald-600">${fn}</div></div>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">סל"ד (G97) / קבוע (G96 S${vc.toFixed(0)})</div><div class="text-4xl font-black text-blue-400">${rpm}</div></div>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה (F) mm/rev</div><div class="text-4xl font-black text-emerald-400">${fn.toFixed(2)}</div></div>
             </div>
-        </div>`;
-
-        if (isAutoSuggested) html += `<div class="bg-slate-100 border border-slate-200 p-4 rounded-xl text-slate-600 text-sm mt-3">🤖 מהירויות הושלמו אוטומטית כי הושארו ריקות.</div>`;
+        </div>
+        <div class="bg-purple-950/30 border border-purple-700/50 p-4 rounded-2xl">
+            <div class="text-xs font-black text-purple-300 mb-1">חיזוי טיב פני שטח תיאורטי</div>
+            <div class="flex justify-between items-center">
+                <div>
+                    <div class="text-sm text-slate-200">דרגת תקן: <strong class="text-purple-300">${isoGrade}</strong></div>
+                    <div class="text-xs text-slate-400">מחושב עבור רדיוס סכין R=${radius} מ"מ</div>
+                </div>
+                <div class="text-left">
+                    <div class="text-2xl font-black text-purple-400">Ra ${ra.toFixed(2)} <span class="text-xs font-normal">µm</span></div>
+                    <div class="text-xs text-slate-500">Rt ${rt.toFixed(1)} µm</div>
+                </div>
+            </div>
+            ${chipAreaHtml}
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 p-3.5 rounded-2xl text-xs text-slate-200">${coolantNote}</div>
+        ${getLiveOverrideBlock('turning')}
+        `;
 
         resultsDiv.innerHTML = html;
         resultsDiv.classList.remove('hidden');
         resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // --- חישוב מקדח מקדים לטפיחה (D - P) ---
-    function calculateThread() {
-        const select = document.getElementById('thread-select').value;
-        const resDiv = document.getElementById('thread-result');
-        if(!select) { resDiv.classList.add('hidden'); return; }
-        const [dia, pitch] = select.split('|').map(parseFloat);
-        document.getElementById('thread-value').textContent = (dia - pitch).toFixed(2);
+    // --- Drilling, Reaming & Thread Milling Engine ---
+    function calculateDrilling() {
+        const d = parseFloat(document.getElementById('drill-d').value);
+        const depth = parseFloat(document.getElementById('drill-depth').value);
+        const z = parseFloat(document.getElementById('drill-z').value) || 2;
+        let vc = parseFloat(document.getElementById('drill-vc').value);
+        let fz = parseFloat(document.getElementById('drill-fz').value);
+        
+        const toolType = document.getElementById('drill-tool-type').value;
+        const material = document.getElementById('drill-material').value;
+        const coolant = document.getElementById('drill-coolant').value;
+        const resultsDiv = document.getElementById('drill-results');
+
+        if(!d) {
+            resultsDiv.innerHTML = '<div class="bg-red-900/30 text-red-400 p-4 rounded-xl border border-red-800 font-bold">⚠️ נא להזין קוטר כלי (D).</div>';
+            resultsDiv.classList.remove('hidden'); return;
+        }
+
+        let recommendationsHtml = '';
+        const matData = materialDataDB.drilling[material];
+
+        let drillCoolantFactor = 1.0;
+        if (coolant === 'tsc') {
+            drillCoolantFactor = 1.25;
+            recommendationsHtml += `<li class="flex items-start gap-2"><span>🚀</span><div><strong class="text-emerald-400">קירור פנימי (IK):</strong> שוטף את השבבים החוצה בלחץ. ניתן להעלות מהירות ב-25% ולצמצם "נקירות" (Peck).</div></li>`;
+        } else if (coolant === 'emulsion') {
+            recommendationsHtml += `<li class="flex items-start gap-2"><span>❄️</span><div><strong class="text-cyan-400">אמולסיה חיצונית:</strong> כוון את צינורות הקירור ישירות לתעלות המקדח. בקדחים עמוקים מעל $3 \\times D$ חובה להשתמש ב-"נקירות" (G83) כדי שהנוזל יגיע לקצה.</div></li>`;
+        } else if (coolant === 'oil') {
+            drillCoolantFactor = 0.85;
+            recommendationsHtml += `<li class="flex items-start gap-2"><span>🛢️</span><div><strong class="text-amber-300">שמן / משחה:</strong> אידיאלי לקידוח בנירוסטה, רימר והברגות למניעת שריטות ותפיסת הכלי.</div></li>`;
+        } else if (coolant === 'air') {
+            drillCoolantFactor = 0.70;
+            recommendationsHtml += `<li class="flex items-start gap-2"><span>⚠️</span><div><strong class="text-red-400">קידוח יבש / אוויר:</strong> סכנת התחממות גבוהה בקצה המקדח. המהירות הופחתה ב-30%.</div></li>`;
+        }
+
+        if (!vc || !fz) {
+            let effectiveD = Math.min(d, 20);
+            
+            if (toolType === 'spot_drill') {
+                if(!vc) vc = matData.vcSpot * drillCoolantFactor;
+                if(!fz) fz = (effectiveD * matData.fzFactor * 0.8);
+                recommendationsHtml += `<li class="flex items-start gap-2"><span>🎯</span><div><strong>ספוט-דריל:</strong> בצע חדירה קצרה בלבד למרכוז מדויק לפני הקידוח הרגיל.</div></li>`;
+            } else if (toolType === 'hss_drill') {
+                if(!vc) vc = matData.vcHss * drillCoolantFactor;
+                if(!fz) fz = (effectiveD * matData.fzFactor * 0.85);
+            } else if (toolType === 'reamer') {
+                if(!vc) vc = matData.vcHss * 0.7 * drillCoolantFactor; 
+                if(!fz) fz = (effectiveD * matData.fzFactor * 1.2);
+                const allowance = d <= 10 ? '0.2 - 0.3 מ"מ' : '0.3 - 0.5 מ"מ';
+                recommendationsHtml += `<li class="flex items-start gap-2"><span>📏</span><div><strong>טיפ לעבודה עם רימר:</strong> השאר תוספת חומר של <strong>${allowance}</strong> בקוטר. לעולם אל תסובב רימר אחורה (M04) בזמן היציאה מהקדח!</div></li>`;
+            } else {
+                if(!vc) vc = matData.vcSolid * drillCoolantFactor;
+                if(!fz) fz = (effectiveD * matData.fzFactor);
+            }
+            
+            document.getElementById('drill-vc').value = vc.toFixed(0);
+            document.getElementById('drill-fz').value = fz.toFixed(4);
+        }
+
+        // Deep Drilling Reduction Factor
+        let depthFactor = 1.0;
+        if (depth && d && toolType !== 'thread_mill') {
+            const ratio = depth / d;
+            if (ratio >= 6) { depthFactor = 0.67; }
+            else if (ratio >= 5) { depthFactor = 0.70; }
+            else if (ratio >= 4) { depthFactor = 0.80; }
+            else if (ratio >= 3) { depthFactor = 0.90; }
+
+            if (depthFactor < 1.0) {
+                vc *= depthFactor;
+                fz *= depthFactor;
+                recommendationsHtml += `<li class="flex items-start gap-2"><span>📉</span><div><strong class="text-orange-400">הפחתת מהירות בקידוח עמוק:</strong> עומק הקדח הוא פי <strong>${ratio.toFixed(1)}</strong> מקוטר המקדח. המהירות והקידמה הופחתו אוטומטית למקדם <strong>${depthFactor}</strong>. מומלץ לעבוד ב-"נקירות" (Peck Drilling - G83) לפינוי שבבים.</div></li>`;
+            }
+        }
+
+        let rpm = Math.round((vc * 1000) / (Math.PI * d));
+        let fn = (fz * z); 
+        let vf = Math.round(rpm * fn);
+        let finalVf = vf;
+
+        // Thread Milling Center Feed calculation
+        if (toolType === 'thread_mill') {
+            const threadD = parseFloat(document.getElementById('thread-major-d').value);
+            const isInternal = document.querySelector('input[name="threadPos"]:checked').value === 'internal';
+            
+            if (threadD && threadD > d) {
+                if (isInternal) {
+                    finalVf = Math.round(vf * ((threadD - d) / threadD));
+                    recommendationsHtml += `<li class="flex items-start gap-2"><span>🔄</span><div><strong class="text-fuchsia-400">פיצוי מרכז פנימי:</strong> הקידמה הופחתה אוטומטית מ-${vf} ל-${finalVf} מ"מ/דק' כדי שלא תשבור את הכלי בסיבוב.</div></li>`;
+                } else {
+                    finalVf = Math.round(vf * ((threadD + d) / threadD));
+                    recommendationsHtml += `<li class="flex items-start gap-2"><span>🔄</span><div><strong class="text-fuchsia-400">פיצוי מרכז חיצוני:</strong> הקידמה הוגדלה מ-${vf} ל-${finalVf} מ"מ/דק'.</div></li>`;
+                }
+            } else {
+                recommendationsHtml += `<li class="flex items-start gap-2"><span class="text-red-400">⚠️</span><div class="text-red-400">הזן קוטר הברגה נומינלי לחישוב פיצוי מרכז.</div></li>`;
+            }
+        }
+
+        let html = `
+        <div class="border border-blue-500 bg-slate-800 p-5 rounded-2xl shadow-lg relative overflow-hidden mb-4">
+            <div class="absolute top-0 right-0 bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-bl-xl shadow-sm">למכונה</div>
+            <div class="grid grid-cols-3 gap-3 mt-3 text-center">
+                <div><div class="text-xs font-bold text-slate-400 mb-1">סל"ד (S)</div><div class="text-3xl font-black text-blue-400">${rpm}</div></div>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה (mm/min)</div><div class="text-3xl font-black text-emerald-400">${finalVf}</div></div>
+                <div><div class="text-xs font-bold text-slate-400 mb-1">הזנה לסיבוב (fn)</div><div class="text-2xl font-black text-slate-200 mt-1">${fn.toFixed(3)}</div></div>
+            </div>
+        </div>
+        ${recommendationsHtml ? `<div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-sm"><ul class="space-y-2 text-sm text-slate-200">${recommendationsHtml}</ul></div>` : ''}
+        ${getLiveOverrideBlock('drilling')}
+        `;
+
+        resultsDiv.innerHTML = html;
+        resultsDiv.classList.remove('hidden');
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // --- Taylor Tool Life Formula ---
+    function calculateTaylor() {
+        const vc1 = parseFloat(document.getElementById('taylor-vc1').value);
+        const t1 = parseFloat(document.getElementById('taylor-t1').value);
+        const t2 = parseFloat(document.getElementById('taylor-t2').value);
+        const k = parseFloat(document.getElementById('taylor-k').value);
+        const resDiv = document.getElementById('taylor-result');
+
+        if (!vc1 || !t1 || !t2) return;
+
+        const N = vc1 * Math.pow(t1, k);
+        const vc2 = N / Math.pow(t2, k);
+
+        resDiv.innerHTML = `
+            <div class="text-xs text-slate-400">כדי להאריך את חיי השימה מ-${t1} ל-<strong>${t2} דקות</strong>:</div>
+            <div class="text-2xl font-black text-amber-400 mt-1">מהירות החיתוך המומלצת ($V_{c2}$): ${Math.round(vc2)} מטר/דקה</div>
+        `;
         resDiv.classList.remove('hidden');
     }
 
-    // --- מנוע חישוב כרסום הברגה ---
-    function calculateThreadMilling() {
-        const dThread = parseFloat(document.getElementById('tm-d-thread').value);
-        const dTool = parseFloat(document.getElementById('tm-d-tool').value);
-        const pitch = parseFloat(document.getElementById('tm-pitch').value);
-        const z = parseFloat(document.getElementById('tm-z').value);
-        let vc = parseFloat(document.getElementById('tm-vc').value);
-        let fz = parseFloat(document.getElementById('tm-fz').value);
-        const tmType = document.querySelector('input[name="tm-type"]:checked').value;
-        const material = document.getElementById('tm-material').value;
-        const resultsDiv = document.getElementById('tm-results');
-
-        if(!dThread || !dTool || !pitch || !z) {
-            resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl font-bold border border-red-200">⚠️ חובה להזין את נתוני הכלי וההברגה.</div>';
-            resultsDiv.classList.remove('hidden'); return;
-        }
-        if (tmType === 'internal' && dTool >= dThread) {
-            resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl font-bold border border-red-200">❌ בהברגה פנימית קוטר הכלי חייב להיות קטן מקוטר ההברגה.</div>';
-            resultsDiv.classList.remove('hidden'); return;
-        }
-
-        let autoMsg = '';
-        if (!vc || !fz) {
-            if (material === 'aluminum') { vc = vc || 200; fz = fz || 0.08; }
-            else if (material === 'hard') { vc = vc || 60; fz = fz || 0.03; }
-            else { vc = vc || 100; fz = fz || 0.05; }
-            document.getElementById('tm-vc').value = vc;
-            document.getElementById('tm-fz').value = fz;
-            autoMsg = '<div class="text-xs text-indigo-600 mt-2 font-bold">🤖 מהירות וקידמה הושלמו אוטומטית לפי סוג החומר.</div>';
-        }
-
-        const rpm = Math.round((vc * 1000) / (Math.PI * dTool));
-        const vfContour = Math.round(rpm * z * fz); 
-        let vfCenter = Math.round(tmType === 'internal' ? vfContour * (dThread - dTool) / dThread : vfContour * (dThread + dTool) / dThread);
-
-        resultsDiv.innerHTML = `
-            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5 shadow-sm">
-                <div class="grid grid-cols-2 gap-4 text-center border-b border-indigo-100 pb-4 mb-4">
-                    <div><div class="text-sm text-indigo-800 font-bold">סל"ד (S)</div><div class="text-3xl font-black text-indigo-600">${rpm}</div></div>
-                    <div><div class="text-sm text-indigo-800 font-bold">קידמת שפה (Vf)</div><div class="text-3xl font-black text-indigo-600">${vfContour}</div></div>
-                </div>
-                <div class="bg-white p-4 rounded-lg border-2 border-indigo-500 text-center relative overflow-hidden">
-                    <div class="absolute top-0 right-0 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-bl-lg">הזן במכונה</div>
-                    <div class="text-sm text-slate-500 font-bold mb-1 mt-2">קידמה במרכז הכלי (F_center)</div>
-                    <div class="text-5xl font-black text-indigo-700">${vfCenter} <span class="text-lg font-medium text-slate-400">mm/min</span></div>
-                </div>
-                ${autoMsg}
-            </div>`;
-        resultsDiv.classList.remove('hidden');
-        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // --- Troubleshooting Lookup ---
+    function showTroubleshoot() {
+        const val = document.getElementById('troubleshoot-select').value;
+        const out = document.getElementById('troubleshoot-output');
+        const solutions = {
+            'drill_chip_clog': '<strong>פתרון לסתימת שבבים:</strong><br>1. העלה מעט את מהירות החיתוך ($V_c$) כדי לעזור לשבב להישבר.<br>2. הגבר לחץ וזרימת נוזל קירור.<br>3. הוסף נסיגות (Peck Drilling - G83) להוצאת השבבים החוצה.',
+            'drill_oversize': '<strong>פתרון לקדח שיוצא גדול מדי:</strong><br>1. בדוק את השחזת המקדח – אם שפה אחת ארוכה יותר מהשנייה, המקדח זורק ומגדיל את הקדח.<br>2. בדוק שהמקדח יושב ישר ללא זריקה בתפסנית.',
+            'drill_bue': '<strong>פתרון להידבקות ומריחת חומר (BUE):</strong><br>1. מהירות החיתוך ($V_c$) נמוכה מדי – תעלה סל"ד.<br>2. הגבר אספקת נוזל קירור וסיכה לאזור החיתוך.',
+            'drill_chisel': '<strong>פתרון לשבר במרכז המקדח (Chisel Edge):</strong><br>1. הקידמה ($f_n$) גבוהה מדי עבור מרכז המקדח – תוריד קידמה.<br>2. עשה קדח מרכוז מקדים (ספוט-דריל) לפני הקידוח הראשי.',
+            'csink_chatter': '<strong>פתרון לרעידות בזמן עשיית פאזה (שיקוע):</strong><br>1. תוריד משמעותית את הסל"ד (שיקוע דורש מהירות נמוכה בהרבה מקידוח).<br>2. תגביר מעט את הקידמה כדי שהכלי "יישב" בלחץ בתוך הקדח, או עבור לשקען בעל שן אחת (Single Flute).',
+            'mill_backlash': '<strong>מתי עובדים עם כיוון הסיבוב ומתי נגד?</strong><br>• <strong>עם כיוון הסיבוב (Climb):</strong> הכרסום מסתובב באותו כיוון שהחלק מתקדם. השן נכנסת בעובי מקסימלי ויוצאת באפס. <strong>זה הסטנדרט בכל מכונות ה-CNC!</strong> זה נותן טיב שטח חלק יותר, שומר על הכלי ודוחף את החלק למטה.<br>• <strong>נגד כיוון הסיבוב (Conventional):</strong> הכרסום חופר נגד הכיוון (מלמטה למעלה). זה יוצר יותר חום ומנסה להרים את החלק. משתמשים בזה רק במכונות קונבנציונליות ישנות שיש להן חופש בבורג השולחן, כדי למנוע מהשולחן "לקפוץ" ולשבור את הכרסום.'
+        };
+        out.innerHTML = solutions[val] || '';
+        out.classList.remove('hidden');
     }
 
-    // --- מנוע השחזה (Grinding) ---
-    function toggleGrindFields() {
-        const type = document.getElementById('grind-type').value;
-        const workSection = document.getElementById('grind-workpiece-section');
-        if (type === 'surface') {
-            workSection.classList.add('hidden');
-        } else {
-            workSection.classList.remove('hidden');
-        }
-    }
+    // --- Metric Thread Pre-Drill Calculator ---
+    function calculateMetricThread() {
+        const val = document.getElementById('m-thread-selector').value;
+        if (!val) return;
 
-    function calculateGrinding() {
-        const type = document.getElementById('grind-type').value;
-        const wheelD = parseFloat(document.getElementById('grind-wheel-d').value);
-        const wheelRpm = parseFloat(document.getElementById('grind-wheel-rpm').value);
-        const resultsDiv = document.getElementById('grind-results');
+        const [nominalStr, pitchStr] = val.split('|');
+        const D = parseFloat(nominalStr);
+        const P = parseFloat(pitchStr);
 
-        if (!wheelD || !wheelRpm) {
-            resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl font-bold border border-red-200">⚠️ חובה להזין את קוטר האופן והסל"ד שלו.</div>';
-            resultsDiv.classList.remove('hidden'); return;
-        }
+        // Cutting tap: D - P
+        const cutDrill = (D - P).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+        // Forming tap: D - 0.5 * P
+        const formDrill = (D - 0.5 * P).toFixed(2);
+        // Extra blind hole depth (~3.5 pitches for tap chamfer + chip clearance)
+        const extraDepth = (P * 3.5).toFixed(1);
 
-        // חישוב מהירות היקפית לאופן (Vs) במטר/שנייה (m/s)
-        const vs = (Math.PI * wheelD * wheelRpm) / (1000 * 60);
-        
-        let html = `
-            <div class="bg-white border-2 border-slate-300 rounded-xl p-5 shadow-sm text-center mb-4 relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-bl-lg">מהירות עבודה</div>
-                <p class="text-sm text-slate-500 font-bold mb-1 mt-2">מהירות היקפית אופן (Vs)</p>
-                <div class="text-4xl font-black text-blue-700">${vs.toFixed(2)} <span class="text-lg text-slate-400">m/s</span></div>
-            </div>`;
+        document.getElementById('res-cut-drill').textContent = cutDrill;
+        document.getElementById('res-form-drill').textContent = formDrill;
+        document.getElementById('res-pitch').textContent = P;
+        document.getElementById('res-extra-depth').textContent = `+${extraDepth} מ"מ`;
 
-        if (type === 'cylindrical') {
-            const workD = parseFloat(document.getElementById('grind-work-d').value);
-            const workRpm = parseFloat(document.getElementById('grind-work-rpm').value);
-            
-            if (!workD || !workRpm) {
-                resultsDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-xl font-bold border border-red-200">⚠️ בהשחזה היקפית חובה להזין גם את נתוני החלק.</div>';
-                resultsDiv.classList.remove('hidden'); return;
-            }
-
-            // חישוב מהירות חלק (Vw) במטר/דקה (m/min)
-            const vw = (Math.PI * workD * workRpm) / 1000;
-            // חישוב יחס מהירויות (q) -> להמיר Vs ל m/min קודם (כפול 60)
-            const q = (vs * 60) / vw;
-
-            html += `
-            <div class="grid grid-cols-2 gap-4">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
-                    <p class="text-xs text-emerald-800 font-bold mb-1">מהירות חלק (Vw)</p>
-                    <div class="text-2xl font-black text-emerald-700">${vw.toFixed(2)} <span class="text-sm font-medium">m/min</span></div>
-                </div>
-                <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
-                    <p class="text-xs text-purple-800 font-bold mb-1">יחס מהירויות (q)</p>
-                    <div class="text-2xl font-black text-purple-700">${q.toFixed(1)}</div>
-                </div>
-            </div>
-            <div class="mt-3 text-xs text-slate-500 text-center">💡 יחס מהירויות (q) תקין בהשחזה היקפית נע לרוב בין 60 ל-120. יחס נמוך מדי יעלה את הסיכוי לשריפת החלק.</div>
-            `;
-        }
-
-        resultsDiv.innerHTML = html;
-        resultsDiv.classList.remove('hidden');
-        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    // --- מערכת אבחון AI ---
-    function diagnoseSurface() {
-        const diagnosis = document.getElementById('ai-diagnosis-result').value;
-        const resultsDiv = document.getElementById('ai-results');
-        let html = '';
-
-        if (diagnosis === 'chatter') {
-            html = `<div class="border-t-4 border-red-500 bg-white p-5 rounded-b-xl shadow-sm border-x border-b border-slate-100">
-                <h3 class="text-red-600 font-black text-lg mb-2">רעידות וגליות (Chatter)</h3>
-                <ul class="list-disc pr-5 space-y-2 text-sm text-slate-700">
-                    <li>שנה את ה-RPM ב-10%-15% כדי לשבור את התדר המהדהד של המכונה.</li>
-                    <li>הגדל את הקידמה לשן (Fz) לחיתוך יציב יותר ולמניעת שפשוף.</li>
-                    <li>צמצם את הבלטת הכלי (Stick-out) למינימום האפשרי.</li>
-                    <li>שקול שימוש בכרסומים בעלי פסיעה משתנה (Variable Pitch).</li>
-                </ul>
-            </div>`;
-        } else if (diagnosis === 'smearing') {
-            html = `<div class="border-t-4 border-orange-500 bg-white p-5 rounded-b-xl shadow-sm border-x border-b border-slate-100">
-                <h3 class="text-orange-600 font-black text-lg mb-2">מריחת חומר (Smearing / BUE)</h3>
-                <ul class="list-disc pr-5 space-y-2 text-sm text-slate-700">
-                    <li>הורד מהירות חיתוך (Vc/RPM) להפחתת הצטברות החום.</li>
-                    <li>הגבר וכוון נוזל קירור ישירות לאזור המגע.</li>
-                    <li>בדוק את חדות התוסף/הכלי. כלי שחוק מורח מתכת במקום לחתוך.</li>
-                </ul>
-            </div>`;
-        } else {
-            html = `<div class="p-4 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-center border border-emerald-100">✅ פני השטח מצוינים.</div>`;
-        }
-        resultsDiv.innerHTML = html;
-        resultsDiv.classList.remove('hidden');
-        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function previewImage(input) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('ai-upload-options').classList.add('hidden');
-                const container = document.getElementById('ai-preview-container');
-                const img = document.getElementById('ai-preview-img');
-                img.src = e.target.result;
-                container.classList.remove('hidden');
-            }
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    function clearImage() {
-        document.getElementById('ai-preview-container').classList.add('hidden');
-        document.getElementById('ai-upload-options').classList.remove('hidden');
-        document.getElementById('ai-preview-img').src = '';
-        document.querySelectorAll('input[type="file"]').forEach(input => input.value = '');
+        document.getElementById('m-thread-result').classList.remove('hidden');
     }
 </script>
 
