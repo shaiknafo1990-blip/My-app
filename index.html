@@ -159,7 +159,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1 text-center">מספר שיניים <span class="text-blue-400">(Z)</span></label>
-                <input type="number" id="mill-z" min="1" value="4" step="1" oninput="sanitizePositive(this)" class="modern-input text-center text-lg">
+                <input type="number" id="mill-z" min="1" step="1" oninput="sanitizePositive(this)" placeholder="שיניים" class="modern-input text-center text-lg">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1 text-center">אורך הבלטה <span class="text-amber-400">(L)</span></label>
@@ -199,16 +199,15 @@
             </div>
         </div>
 
-        <h3 class="text-xs font-black text-slate-500 mb-2 uppercase tracking-wider pl-1">תנאי חיתוך ידניים (אופציונלי - השאר ריק לחישוב אוטומטי)</h3>
-        <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="bg-blue-900/20 p-3.5 rounded-2xl border border-blue-800/50">
-                <label class="block text-xs font-bold text-blue-300 mb-1">מהירות חיתוך <span class="text-blue-400">(Vc)</span></label>
-                <input type="number" id="mill-vc" min="0" oninput="sanitizePositive(this); markManual('mill')" placeholder="m/min" class="modern-input text-lg text-center">
-            </div>
-            <div class="bg-emerald-900/20 p-3.5 rounded-2xl border border-emerald-800/50">
-                <label class="block text-xs font-bold text-emerald-300 mb-1">קידמה לשן <span class="text-emerald-400">(fz)</span></label>
-                <input type="number" id="mill-fz" min="0" step="0.001" oninput="sanitizePositive(this); markManual('mill')" placeholder="mm/tooth" class="modern-input text-lg text-center">
-            </div>
+        <!-- Toolpath Corner Radius Option -->
+        <div class="mb-6 bg-rose-950/25 p-4 rounded-2xl border border-rose-800/50 flex items-center justify-between gap-3">
+            <label for="mill-corner-path" class="flex items-center gap-3 cursor-pointer select-none w-full">
+                <input type="checkbox" id="mill-corner-path" onchange="if(document.getElementById('mill-d').value) calculateMilling();" class="w-5 h-5 rounded accent-rose-500 cursor-pointer shrink-0">
+                <div>
+                    <span class="block text-sm font-bold text-rose-300">🔄 יש רדיוסים / פינות פנימיות במסלול?</span>
+                    <span class="block text-xs text-slate-400">מניעת התחפרות ורעידות בסיבוב (מוריד 40% מהסל"ד ומהקידמה)</span>
+                </div>
+            </label>
         </div>
 
         <h3 class="text-xs font-black text-slate-500 mb-2 uppercase tracking-wider pl-1">תנאי חיתוך ידניים (אופציונלי - השאר ריק לחישוב אוטומטי)</h3>
@@ -353,7 +352,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1 text-center">מספר שיניים <span class="text-blue-400">(Z)</span></label>
-                <input type="number" id="drill-z" min="1" value="2" step="1" oninput="sanitizePositive(this)" class="modern-input text-center text-lg">
+                <input type="number" id="drill-z" min="1" step="1" oninput="sanitizePositive(this)" placeholder="שיניים" class="modern-input text-center text-lg">
             </div>
         </div>
         
@@ -648,6 +647,7 @@
 
         const container = document.getElementById(containerId);
         container.querySelectorAll('input[type="number"]').forEach(input => {
+            input.defaultValue = '';
             input.value = '';
         });
         container.querySelectorAll('[id$="-results"]').forEach(res => res.classList.add('hidden'));
@@ -758,6 +758,7 @@
         const coolant = document.getElementById('mill-coolant').value;
         const strategy = document.getElementById('mill-strategy').value;
         const opType = document.getElementById('mill-op-type').value;
+        const hasCornerPath = document.getElementById('mill-corner-path').checked;
         const resultsDiv = document.getElementById('mill-results');
         
         if(!d || d <= 0 || !z || z <= 0) {
@@ -869,7 +870,26 @@
                 if (condition === 'medium35') { calcVc *= 1.3; calcFz *= 1.25; }
                 else if (condition === 'annealed') { calcVc *= 1.6; calcFz *= 1.4; }
             }
-            if (opType === 'finishing') { calcVc *= 1.25; calcFz *= 0.65; } 
+            if (opType === 'finishing') {
+                // Calibrated to shop-floor finishing baselines (e.g., D=12 Z=4 -> ~1000 RPM, ~120 Feed; D=20 Z=6 L=76 -> ~750 RPM, ~120 Feed)
+                if (material === '4340' || material === 'stainless') {
+                    calcVc = 45 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
+                    calcFz = 0.032 / radiusFzBoost; // Keeps net fz ~0.03 after radius boost
+                } else if (material === 'general') {
+                    calcVc = 75 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
+                    calcFz = 0.04 / radiusFzBoost;
+                } else {
+                    calcVc *= 1.1;
+                    calcFz *= 0.65;
+                }
+            } 
+
+            // Face Milling calibration based on shop-floor baseline (e.g., D=63, Z=6 -> ~700 RPM, ~250 Feed)
+            if (strategy === 'face') {
+                calcVc = Math.min(calcVc, 140) * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
+                calcFz = Math.min(calcFz, 0.06);
+                recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">💿</span><div><strong class="text-cyan-300">כרסום מצח (Face Mill):</strong> הנתונים הותאמו לעבודה יציבה ושקטה על שטח פנים רחב (מכויל לפי נתוני המכונה שלך).</div></li>`;
+            }
 
             if (!vc) { vc = calcVc; document.getElementById('mill-vc').value = vc.toFixed(0); }
             if (!fz) { fz = calcFz; document.getElementById('mill-fz').value = fz.toFixed(4); }
@@ -877,6 +897,13 @@
 
         let rpm = Math.round((vc * 1000) / (Math.PI * effectiveD));
         let vf = Math.round(rpm * z * fz);
+
+        // Apply 40% reduction if toolpath includes tight corners/radii
+        if (hasCornerPath) {
+            rpm = Math.round(rpm * 0.60);
+            vf = Math.round(vf * 0.60);
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🔄</span><div><strong class="text-rose-400">רדיוסים / פינות במסלול (הפחתת 40%):</strong> הסל"ד והקידמה הורדו ב-40% כדי למנוע עלייה פתאומית בזווית המגע (התחפרות) ורעידות בסיבוב.</div></li>`;
+        }
 
         overrideState.milling = { rpmPct: 100, feedPct: 100, baseRpm: rpm, baseFeed: vf };
 
