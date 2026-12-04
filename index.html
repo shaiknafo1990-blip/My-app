@@ -104,6 +104,24 @@
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700 sm:col-span-2 flex items-center gap-3.5">
+                <div class="flex-1">
+                    <label class="block text-xs font-bold text-cyan-300 mb-1.5">🛠️ סוג כלי כרסום (לפי החוברת)</label>
+                    <select id="mill-tool-type" onchange="onMillingToolChange()" class="modern-input cursor-pointer text-sm border-cyan-800/50">
+                        <option value="endmill_rough" selected>כרסום אצבע ריסוק (Roughing End Mill)</option>
+                        <option value="endmill_finish">כרסום אצבע פיניש (Finishing End Mill)</option>
+                        <option value="ball_nose">כרסום אצבע ראש כדורי (Ball Nose)</option>
+                        <option value="bull_nose">כרסום אצבע עם רדיוס בקצה (Bull Nose)</option>
+                        <option value="face_mill">כרסום מצח / פנים (Face Mill)</option>
+                        <option value="corner_round">כרסום רדיוס פינה חיצוני (Corner Rounding)</option>
+                        <option value="dovetail">כרסום צורתי "זנב דרור" (Dovetail)</option>
+                        <option value="t_slot">כרסום חריצים (T-Slot)</option>
+                        <option value="disc_saw">כרסום דיסקה / מודול (Disc / Slitting)</option>
+                    </select>
+                </div>
+                <div id="mill-tool-preview" class="w-20 h-20 bg-slate-900/90 border border-cyan-700/50 rounded-xl flex flex-col items-center justify-center shrink-0 p-1.5 shadow-inner" title="תצוגת פרופיל הכלי">
+                </div>
+            </div>
             <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700">
                 <label class="block text-xs font-bold text-slate-400 mb-1.5">כיוון כרסום</label>
                 <select id="mill-strategy" onchange="onParamChange('mill', true)" class="modern-input cursor-pointer text-sm">
@@ -136,7 +154,7 @@
                     <option value="annealed">רך / מנורמל (עד 200 HB)</option>
                 </select>
             </div>
-            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700 sm:col-span-2 md:col-span-4">
+            <div class="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700 sm:col-span-2">
                 <label class="block text-xs font-bold text-cyan-300 mb-1.5">❄️ שיטת קירור / שימון במכונה</label>
                 <select id="mill-coolant" onchange="onParamChange('mill')" class="modern-input cursor-pointer text-sm border-cyan-800/50">
                     <option value="emulsion" selected>אמולסיה רגילה (Flood Coolant - הצפה)</option>
@@ -205,7 +223,7 @@
                 <input type="checkbox" id="mill-corner-path" onchange="if(document.getElementById('mill-d').value) calculateMilling();" class="w-5 h-5 rounded accent-rose-500 cursor-pointer shrink-0">
                 <div>
                     <span class="block text-sm font-bold text-rose-300">🔄 יש רדיוסים / פינות פנימיות במסלול?</span>
-                    <span class="block text-xs text-slate-400">מניעת התחפרות ורעידות בסיבוב (מוריד 40% מהסל"ד ומהקידמה)</span>
+                    <span class="block text-xs text-slate-400">מניעת התחפרות ורעידות בסיבוב (מוריד 30% מהסל"ד ומהקידמה)</span>
                 </div>
             </label>
         </div>
@@ -570,10 +588,10 @@
             'aluminum':  { vc: 400, fnRough: 0.35, fnFinish: 0.12, ks: 110 }
         },
         drilling: {
-            '4340':      { vcSolid: 45,  vcHss: 17, vcSpot: 90,  fzFactor: 0.005 },
-            'general':   { vcSolid: 85,  vcHss: 25, vcSpot: 120, fzFactor: 0.008 },
-            'stainless': { vcSolid: 40,  vcHss: 16, vcSpot: 80,  fzFactor: 0.005 },
-            'aluminum':  { vcSolid: 150, vcHss: 75, vcSpot: 220, fzFactor: 0.012 }
+            '4340':      { vcSolid: 55,  vcHss: 18, vcSpot: 45, fzFactor: 0.012 },
+            'general':   { vcSolid: 90,  vcHss: 30, vcSpot: 70, fzFactor: 0.018 },
+            'stainless': { vcSolid: 45,  vcHss: 14, vcSpot: 35, fzFactor: 0.010 },
+            'aluminum':  { vcSolid: 160, vcHss: 60, vcSpot: 120, fzFactor: 0.025 }
         }
     };
 
@@ -584,6 +602,27 @@
     function sanitizePositive(el) {
         if (el.value !== '' && parseFloat(el.value) < 0) {
             el.value = Math.abs(parseFloat(el.value));
+        }
+    }
+
+    // Engineering SVG profiles matching the textbook milling tools
+    const millingToolSVGs = {
+        endmill_rough: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="16" fill="#64748b" rx="1"/><rect x="20" y="20" width="24" height="38" fill="#94a3b8" rx="1"/><path d="M20 24 L18 26 L20 28 L18 30 L20 32 L18 34 L20 36 L18 38 L20 40 L18 42 L20 44 L18 46 L20 48 L18 50 L20 52 L18 54 L20 56 M44 24 L46 26 L44 28 L46 30 L44 32 L46 34 L44 36 L46 38 L44 40 L46 42 L44 44 L46 46 L44 48 L46 50 L44 52 L46 54 L44 56" stroke="#38bdf8" stroke-width="2" fill="none"/><path d="M20 28 L44 38 M20 38 L44 48 M20 48 L44 58" stroke="#1e293b" stroke-width="2.5"/></svg>`,
+        endmill_finish: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="16" fill="#64748b" rx="1"/><rect x="20" y="20" width="24" height="38" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.5"/><path d="M20 26 L44 38 M20 38 L44 50 M20 50 L36 58" stroke="#0f172a" stroke-width="2.5"/></svg>`,
+        ball_nose: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="16" fill="#64748b" rx="1"/><path d="M20 20 H44 V46 A12 12 0 0 1 20 46 Z" fill="#cbd5e1" stroke="#a855f7" stroke-width="1.5"/><path d="M20 26 L44 38 M20 38 L42 50" stroke="#0f172a" stroke-width="2.5"/></svg>`,
+        bull_nose: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="16" fill="#64748b" rx="1"/><path d="M20 20 H44 V52 Q44 58 38 58 H26 Q20 58 20 52 Z" fill="#cbd5e1" stroke="#a855f7" stroke-width="1.5"/><path d="M20 28 L44 40 M20 40 L44 52" stroke="#0f172a" stroke-width="2.5"/></svg>`,
+        face_mill: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="22" y="4" width="20" height="16" fill="#64748b"/><path d="M12 20 H52 L56 48 H8 Z" fill="#94a3b8" stroke="#38bdf8" stroke-width="1.5"/><rect x="10" y="40" width="8" height="10" transform="rotate(-10 14 45)" fill="#fbbf24" stroke="#78350f"/><rect x="28" y="41" width="8" height="10" fill="#fbbf24" stroke="#78350f"/><rect x="46" y="40" width="8" height="10" transform="rotate(10 50 45)" fill="#fbbf24" stroke="#78350f"/></svg>`,
+        corner_round: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="22" fill="#64748b"/><path d="M14 26 H50 V34 Q38 34 38 54 H26 Q26 34 14 34 Z" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.5"/></svg>`,
+        dovetail: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="24" y="4" width="16" height="28" fill="#64748b"/><polygon points="22,32 42,32 52,56 12,56" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.5"/><line x1="25" y1="32" x2="20" y2="56" stroke="#0f172a" stroke-width="2"/><line x1="39" y1="32" x2="44" y2="56" stroke="#0f172a" stroke-width="2"/></svg>`,
+        t_slot: `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="26" y="4" width="12" height="36" fill="#64748b"/><rect x="10" y="40" width="44" height="14" rx="2" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.5"/><line x1="18" y1="40" x2="18" y2="54" stroke="#0f172a" stroke-width="2.5"/><line x1="32" y1="40" x2="32" y2="54" stroke="#0f172a" stroke-width="2.5"/><line x1="46" y1="40" x2="46" y2="54" stroke="#0f172a" stroke-width="2.5"/></svg>`,
+        disc_saw: `<svg viewBox="0 0 64 64" class="w-14 h-14"><circle cx="32" cy="32" r="24" fill="#cbd5e1" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/><circle cx="32" cy="32" r="18" fill="#94a3b8"/><circle cx="32" cy="32" r="6" fill="#0f172a" stroke="#64748b" stroke-width="2"/></svg>`
+    };
+
+    function updateToolPreview() {
+        const toolType = document.getElementById('mill-tool-type').value;
+        const box = document.getElementById('mill-tool-preview');
+        if (box && millingToolSVGs[toolType]) {
+            box.innerHTML = millingToolSVGs[toolType];
         }
     }
 
@@ -605,8 +644,40 @@
         }
     }
 
+    function onMillingToolChange() {
+        updateToolPreview();
+        const toolType = document.getElementById('mill-tool-type').value;
+        const opSelect = document.getElementById('mill-op-type');
+        const stratSelect = document.getElementById('mill-strategy');
+        const d = parseFloat(document.getElementById('mill-d').value);
+        const radiusInput = document.getElementById('mill-radius');
+
+        if (toolType === 'endmill_rough') {
+            opSelect.value = 'roughing';
+            if (stratSelect.value === 'face') stratSelect.value = 'climb';
+        } else if (toolType === 'endmill_finish' || toolType === 'ball_nose' || toolType === 'bull_nose' || toolType === 'corner_round') {
+            opSelect.value = 'finishing';
+            if (stratSelect.value === 'face') stratSelect.value = 'climb';
+        } else if (toolType === 'face_mill') {
+            stratSelect.value = 'face';
+        }
+
+        if (toolType === 'ball_nose' && d > 0) {
+            radiusInput.value = (d / 2).toFixed(2).replace(/\.00$/, '');
+        } else if (toolType === 'endmill_rough' || toolType === 'endmill_finish' || toolType === 'face_mill') {
+            radiusInput.value = '0';
+        }
+
+        onParamChange('mill', true);
+    }
+
     function onParamChange(mode, resetApAe = false) {
         if (mode === 'mill') {
+            const toolType = document.getElementById('mill-tool-type').value;
+            const d = parseFloat(document.getElementById('mill-d').value);
+            if (toolType === 'ball_nose' && d > 0) {
+                document.getElementById('mill-radius').value = (d / 2).toFixed(2).replace(/\.00$/, '');
+            }
             if (!manualFlags.mill) {
                 document.getElementById('mill-vc').value = '';
                 document.getElementById('mill-fz').value = '';
@@ -758,6 +829,7 @@
         const coolant = document.getElementById('mill-coolant').value;
         const strategy = document.getElementById('mill-strategy').value;
         const opType = document.getElementById('mill-op-type').value;
+        const toolType = document.getElementById('mill-tool-type').value;
         const hasCornerPath = document.getElementById('mill-corner-path').checked;
         const resultsDiv = document.getElementById('mill-results');
         
@@ -871,16 +943,23 @@
                 else if (condition === 'annealed') { calcVc *= 1.6; calcFz *= 1.4; }
             }
             if (opType === 'finishing') {
-                // Calibrated to shop-floor finishing baselines (e.g., D=12 Z=4 -> ~1000 RPM, ~120 Feed; D=20 Z=6 L=76 -> ~750 RPM, ~120 Feed)
+                // Calibrated to shop-floor finishing baselines while enforcing minimum safe fz to prevent rubbing
+                const minSafeFz = d >= 16 ? 0.035 : (d >= 10 ? 0.028 : 0.018);
                 if (material === '4340' || material === 'stainless') {
-                    calcVc = 45 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
-                    calcFz = 0.032 / radiusFzBoost; // Keeps net fz ~0.03 after radius boost
+                    calcVc = 42 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
+                    const targetFeed = Math.min(240, Math.max(125, 115 + (d * 3.0)));
+                    const estRpm = (calcVc * 1000) / (Math.PI * Math.max(d, 1));
+                    calcFz = Math.max(minSafeFz, (targetFeed / (estRpm * z)) / radiusFzBoost);
                 } else if (material === 'general') {
-                    calcVc = 75 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
-                    calcFz = 0.04 / radiusFzBoost;
+                    calcVc = 60 * (coolant === 'emulsion' ? 1.0 : coolantVcFactor);
+                    const targetFeed = Math.min(250, Math.max(150, 140 + (d * 3.5)));
+                    const estRpm = (calcVc * 1000) / (Math.PI * Math.max(d, 1));
+                    calcFz = Math.max(minSafeFz, (targetFeed / (estRpm * z)) / radiusFzBoost);
                 } else {
-                    calcVc *= 1.1;
-                    calcFz *= 0.65;
+                    calcVc *= 0.85;
+                    const targetFeed = Math.min(260, Math.max(180, 170 + (d * 3.5)));
+                    const estRpm = (calcVc * 1000) / (Math.PI * Math.max(d, 1));
+                    calcFz = Math.max(minSafeFz, (targetFeed / (estRpm * z)) / radiusFzBoost);
                 }
             } 
 
@@ -898,14 +977,27 @@
         let rpm = Math.round((vc * 1000) / (Math.PI * effectiveD));
         let vf = Math.round(rpm * z * fz);
 
-        // Apply 40% reduction if toolpath includes tight corners/radii
-        if (hasCornerPath) {
-            rpm = Math.round(rpm * 0.60);
+        // Tool-specific engineering adjustments from textbook
+        if (toolType === 'dovetail') {
+            rpm = Math.round(rpm * 0.70);
+            vf = Math.round(vf * 0.65);
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">📐</span><div><strong class="text-cyan-300">כרסום זנב דרור (Dovetail):</strong> הנתונים הופחתו ב-30%–35% לשמירה על צוואר הכלי הצר ומניעת שבר בפינת השימה.</div></li>`;
+        } else if (toolType === 't_slot') {
+            rpm = Math.round(rpm * 0.75);
+            vf = Math.round(vf * 0.70);
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🔩</span><div><strong class="text-cyan-300">כרסום חריצים (T-Slot):</strong> הנתונים הונמכו ב-25%–30% למניעת סתימת שבבים בחריץ הסגור. הקפד על זרם קירור חזק לפינוי שבבים.</div></li>`;
+        } else if (toolType === 'disc_saw') {
+            rpm = Math.round(rpm * 0.70);
             vf = Math.round(vf * 0.60);
-            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🔄</span><div><strong class="text-rose-400">רדיוסים / פינות במסלול (הפחתת 40%):</strong> הסל"ד והקידמה הורדו ב-40% כדי למנוע עלייה פתאומית בזווית המגע (התחפרות) ורעידות בסיבוב.</div></li>`;
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">⚙️</span><div><strong class="text-cyan-300">כרסום דיסקה / מודול:</strong> המהירות והקידמה הותאמו לחריצה היקפית יציבה ללא רעידות וזריקה צידית.</div></li>`;
         }
 
-        overrideState.milling = { rpmPct: 100, feedPct: 100, baseRpm: rpm, baseFeed: vf };
+        // Apply 30% reduction if toolpath includes tight corners/radii
+        if (hasCornerPath) {
+            rpm = Math.round(rpm * 0.70);
+            vf = Math.round(vf * 0.70);
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🔄</span><div><strong class="text-rose-400">רדיוסים / פינות במסלול (הפחתת 30%):</strong> הסל"ד והקידמה הורדו ב-30% כדי למנוע עלייה פתאומית בזווית המגע (התחפרות) ורעידות בסיבוב.</div></li>`;
+        }
 
         // Stick-out Check
         if (stickout && stickout > 0) {
@@ -913,17 +1005,29 @@
             if (ratio >= 5) {
                 rpm = Math.round(rpm * 0.60);
                 vf = Math.round(vf * 0.60);
-                overrideState.milling.baseRpm = rpm;
-                overrideState.milling.baseFeed = vf;
                 recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">⚠️</span><div><strong class="text-red-400">אזהרת הבלטה חמורה (L/D = ${ratio.toFixed(1)}):</strong> הכלי בולט מדי! הנתונים הופחתו ב-40% למניעת רעידות ושבירה.</div></li>`;
             } else if (ratio >= 3.5) {
                 rpm = Math.round(rpm * 0.80);
                 vf = Math.round(vf * 0.80);
-                overrideState.milling.baseRpm = rpm;
-                overrideState.milling.baseFeed = vf;
                 recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">🛡️</span><div><strong class="text-amber-300">הבלטה בינונית (L/D = ${ratio.toFixed(1)}):</strong> המהירות והקידמה הופחתו ב-20% ליציבות.</div></li>`;
             }
         }
+
+        // Enforce minimum machine feed floor (F >= 100 mm/min) for tools >= 5mm after all reductions
+        if (!manualFlags.mill && d >= 5 && vf < 100) {
+            vf = 100;
+            fz = vf / (rpm * z);
+            document.getElementById('mill-fz').value = fz.toFixed(4);
+        }
+
+        // Chip-load Rubbing Warning Check
+        const actualFz = vf / (rpm * z);
+        const rubbingThreshold = d >= 16 ? 0.025 : (d >= 8 ? 0.018 : 0.010);
+        if (actualFz < rubbingThreshold && toolType !== 'disc_saw') {
+            recommendationsHtml += `<li class="flex items-start gap-2.5"><span class="text-lg">⚠️</span><div><strong class="text-red-400">אזהרת שפשוף חומר (fz = ${actualFz.toFixed(4)} מ"מ/שן):</strong> הקידמה לשן נמוכה מדי ביחס לקוטר הכלי! השן עלולה להחליק ולשפשף במקום לחתוך שבב. מומלץ להעלות הזנה (F) או להוריד מעט סל"ד.</div></li>`;
+        }
+
+        overrideState.milling = { rpmPct: 100, feedPct: 100, baseRpm: rpm, baseFeed: vf };
 
         // Strategy Notes
         if (strategy === 'climb') {
@@ -1317,6 +1421,9 @@
 
         document.getElementById('m-thread-result').classList.remove('hidden');
     }
+
+    // Initialize default tool preview icon on load
+    updateToolPreview();
 </script>
 
 </body>
